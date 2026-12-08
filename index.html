@@ -1,0 +1,2250 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suoni · Paesaggi sonori per lo studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#ff6a3d">
+<style>
+:root{
+  --bg:#0d1012; --panel:rgba(22,26,30,.86); --line:rgba(255,255,255,.09);
+  --text:#e9ecef; --muted:#98a2ab; --accent:#ff6a3d; --link:#55d3ea;
+  --t1:#123a3a; --t2:#5a1e0e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit}
+a{color:var(--link);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+
+/* sfondo */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);transition:background .8s}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 38s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:60vw;height:60vw;left:-15vw;top:-20vw;background:var(--t1)}
+.bg i:nth-child(2){width:45vw;height:45vw;right:-10vw;top:10vh;background:var(--t2);animation-duration:47s;animation-delay:-12s}
+.bg i:nth-child(3){width:50vw;height:50vw;left:25vw;bottom:-30vw;background:var(--t1);animation-duration:55s;animation-delay:-25s;opacity:.35}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6vw,4vh) scale(1.12)}100%{transform:translate(-4vw,8vh) scale(.95)}}
+@media (prefers-reduced-motion:reduce){.bg i{animation:none}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 80px}
+
+/* home */
+header.top{text-align:center;padding:48px 0 28px}
+.logo{display:inline-flex;align-items:center;gap:14px;font-size:44px;font-weight:600;letter-spacing:-.5px}
+.logo .mark{width:62px;height:62px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;gap:4px}
+.logo .mark b{display:block;width:5px;border-radius:3px;background:#fff}
+.tag{color:var(--muted);margin:6px 0 0;font-size:18px}
+.cats{display:grid;gap:18px}
+.cat h2{font-size:15px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin:26px 4px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{position:relative;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 18px 16px;cursor:pointer;transition:transform .15s,border-color .15s;overflow:hidden}
+.card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.22)}
+.card:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.card h3{margin:0 0 4px;font-size:22px;font-weight:600}
+.card p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.4;min-height:2.8em}
+.card:not(.scene) h3{padding-right:96px}
+.card .scene-mix{font-size:12.5px;color:var(--accent);opacity:.85}
+.card .bars{display:flex;align-items:flex-end;gap:4px;height:34px}
+.card .bars span{flex:1;border-radius:3px 3px 1px 1px;opacity:.85}
+.card .now{position:absolute;top:14px;right:48px;font-size:12px;color:var(--accent);display:none}
+.card.playing .now{display:block}
+.foot{color:var(--muted);text-align:center;font-size:14px;margin-top:40px}
+
+/* player */
+.bar{display:flex;align-items:center;gap:12px;padding:14px 0}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+.iconbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn.big{width:62px;height:62px}
+.iconbtn.big svg{width:26px;height:26px}
+h1.title{text-align:center;font-size:clamp(30px,5vw,48px);font-weight:600;margin:4px 0 0;letter-spacing:-.5px}
+.sub{text-align:center;color:var(--muted);margin:2px 0 18px}
+
+.mixer{display:flex;justify-content:center;gap:4px;padding:10px 0 0}
+.ch{width:var(--chw,62px);display:flex;flex-direction:column;align-items:center}
+.hit{width:100%;height:240px;padding:15px 0;display:flex;justify-content:center;touch-action:none;cursor:ns-resize;outline:none}
+.track{position:relative;width:10px;height:100%;border-radius:6px;background:rgba(255,255,255,.12)}
+.fill{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--c);opacity:.35}
+.knob{position:absolute;left:50%;width:30px;height:30px;border-radius:50%;transform:translate(-50%,50%);background:var(--c);border:3px solid rgba(0,0,0,.55);box-shadow:0 0 0 2px var(--c),0 2px 10px rgba(0,0,0,.6);transition:opacity .2s}
+.ch.zero .knob{opacity:.35}
+.hit:focus-visible .knob{box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.6)}
+.lab{font-size:11.5px;line-height:1.25;color:var(--muted);text-align:center;min-height:2.6em;margin-top:4px;padding:0 2px;cursor:help}
+.pct{font-size:11px;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums;height:15px}
+
+.ctrls{display:flex;justify-content:center;align-items:center;gap:12px;margin:18px 0 6px;flex-wrap:wrap}
+.status{text-align:center;color:var(--muted);min-height:24px;font-size:15px}
+
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.panel h4{margin:0 0 10px;font-size:18px;font-weight:600}
+.volrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 4px;font-size:14px;color:var(--muted)}
+.volrow b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.volrow .pill{padding:2px 10px;font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:4px 0}
+.links a{white-space:nowrap}
+.links a::after{content:"·";color:var(--muted);margin:0 9px}
+.links a:last-child::after{content:""}
+.links a.cur{color:var(--text);font-weight:600}
+.mine{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.mine div{display:flex;justify-content:space-between;align-items:center}
+.mine button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+.small{color:var(--muted);font-size:14px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:14px}
+.pill:hover{background:rgba(255,255,255,.1)}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.comp{margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.comp li{display:flex;gap:10px;padding:3px 0}
+.comp li b{color:var(--text);font-weight:600;min-width:9.5em}
+.comp li i{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+
+/* mini player in home */
+.mini{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:none;align-items:center;gap:12px;background:rgba(20,24,28,.95);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 18px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
+.mini.show{display:flex}
+.mini .iconbtn{width:38px;height:38px}
+
+[hidden]{display:none!important}
+.chips{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chips .pill{white-space:nowrap;flex:none}
+.favbtn{background:none;border:0;font-size:.55em;vertical-align:middle;color:rgba(255,255,255,.25);cursor:pointer;padding:0 4px}
+.favbtn.on{color:#ffc53d}
+.card .star{position:absolute;top:10px;right:12px;font-size:20px;color:rgba(255,255,255,.2);line-height:1;padding:4px}
+.card .star.on{color:#ffc53d}
+.card .star:hover{color:#ffc53d}
+.phones{font-size:12px;font-weight:500;color:var(--link);border:1px solid var(--link);border-radius:999px;padding:1px 8px;vertical-align:middle}
+.modes{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+
+
+/* mix bar */
+.mix-bar{background:rgba(20,24,28,.8);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mix-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mix-label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mix-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mix-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 12px;font-size:13px;cursor:pointer;transition:all .15s}
+.mix-chip.focus{background:rgba(255,106,61,.18);border-color:var(--accent);color:#fff;font-weight:600}
+.mix-chip input[type=range]{width:52px;height:4px;accent-color:var(--accent);cursor:pointer;padding:0;margin:0}
+.mix-chip .del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 2px;margin-left:2px}
+.mix-chip .del:hover{color:#ff5555}
+.mix-actions{display:flex;align-items:center;gap:8px}
+
+.card-tools{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px}
+.card-tools .star{position:static;padding:0 2px}
+.card .btn-card-mix{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;transition:all .15s}
+.card .btn-card-mix:hover{background:rgba(255,255,255,.15);color:#fff}
+.card.in-mix .btn-card-mix{background:rgba(255,106,61,.2);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* pomodoro card */
+.pomo-card{background:rgba(255,106,61,.06);border:1px solid rgba(255,106,61,.22);border-radius:12px;padding:12px 14px;margin-top:14px}
+.pomo-timer-row{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
+.pomo-time{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.pomo-badge{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:6px}
+.pomo-badge.focus{background:var(--accent);color:#fff}
+.pomo-badge.break{background:#3be0b4;color:#0d1012}
+.pomo-ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* sound picker modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-overlay[hidden]{display:none!important}
+.modal-box{background:var(--bg);border:1px solid var(--line);border-radius:18px;max-width:720px;width:100%;max-height:85vh;overflow-y:auto;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-hdr h3{margin:0;font-size:22px;font-weight:600}
+.modal-cats{display:grid;gap:16px}
+.modal-cats h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;color:var(--muted);letter-spacing:.08em}
+.modal-grid{display:flex;flex-wrap:wrap;gap:8px}
+
+@media (max-width:720px){
+  .mixer{gap:0}
+  .ch{--chw:calc((100vw - 32px)/10)}
+  .knob{width:22px;height:22px;border-width:2px}
+  .lab{font-size:9.5px}
+  .hit{height:210px}
+  header.top{padding-top:28px}
+  .logo{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main class="wrap">
+  <section id="home">
+    <header class="top">
+      <div class="logo"><span class="mark"><b style="height:16px"></b><b style="height:30px"></b><b style="height:22px"></b><b style="height:12px"></b></span>Suoni</div>
+      <p class="tag">Rumori e paesaggi sonori, generati sul momento. Funziona senza internet.</p>
+    </header>
+    <div class="cats" id="cats"></div>
+    <p class="foot">Nessun file audio: ogni suono è sintetizzato dal computer mentre lo ascolti.<br>Scorciatoie: spazio o tasto pausa delle cuffie = play/pausa · ← → o tasti avanti/indietro = cambia suono · ↑ ↓ = tutto più forte/piano · A = anima · Esc = elenco<br>★ = preferito: i tasti avanti/indietro e la rotazione girano solo tra i preferiti.<br>Onde cerebrali: le prove scientifiche sugli effetti sono poche e contrastanti; usale se ti piacciono, non come cura.</p>
+  </section>
+
+  <section id="player" hidden>
+    <div class="bar">
+      <button class="iconbtn" id="back" title="Torna all'elenco (Esc)" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg></button>
+      <button class="iconbtn" id="prevS" title="Suono precedente (←)" aria-label="Suono precedente"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <nav class="chips" id="chips" aria-label="Tutti i suoni"></nav>
+      <button class="iconbtn" id="nextS" title="Suono successivo (→)" aria-label="Suono successivo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="mix-bar" id="mixBar">
+      <div class="mix-left">
+        <span class="mix-label">Mix attivo:</span>
+        <div class="mix-chips" id="mixChips"></div>
+      </div>
+      <div class="mix-actions">
+        <button class="pill" id="bAddMix" title="Aggiungi un altro suono al mix">+ Sovrapponi suono</button>
+        <button class="pill small" id="bSolo" title="Ascolta solo questo suono e togli gli altri dal mix" hidden>Solo questo</button>
+      </div>
+    </div>
+    <h1 class="title"><span id="ptitle"></span> <button class="favbtn" id="bFav" title="Preferito: entra nella rotazione e nei tasti avanti/indietro" aria-label="Preferito">★</button></h1>
+    <p class="sub" id="psub"></p>
+    <div class="mixer" id="mixer"></div>
+    <div class="ctrls">
+      <button class="iconbtn" id="bReset" title="Torna al preset iniziale" aria-label="Reimposta"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="iconbtn" id="bDown" title="Tutto più piano (↓)" aria-label="Più piano"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+      <button class="iconbtn" id="bUp" title="Tutto più forte (↑)" aria-label="Più forte"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="iconbtn big" id="bPlay" title="Play / pausa (spazio)" aria-label="Play"></button>
+      <button class="iconbtn" id="bAnim" title="Anima: i livelli si muovono da soli, lentamente (A)" aria-label="Anima"><svg viewBox="0 0 24 24"><path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4 5-2"/></svg></button>
+      <button class="iconbtn" id="bRand" title="Combinazione a caso" aria-label="A caso"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+      <button class="iconbtn" id="bTimer" title="Timer di spegnimento" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="modes" id="modes" hidden></div>
+
+    <div class="panels">
+      <div class="panel">
+        <h4>Preset</h4>
+        <div class="links" id="presets"></div>
+        <h4 style="margin-top:18px">I miei</h4>
+        <div class="mine" id="mine"></div>
+        <button class="pill" id="bSave">Salva le impostazioni attuali</button>
+      </div>
+      <div class="panel">
+        <h4>Volume</h4>
+        <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="Volume generale">
+        <div class="volrow">
+          <span>🔔 Campana <b id="bellVolVal">100%</b></span>
+          <button class="pill" id="bBellTest" title="Ascolta la campana con il volume scelto">Prova</button>
+        </div>
+        <input type="range" id="bellVol" min="0" max="1.5" step="0.05" aria-label="Volume campana">
+        <h4 style="margin-top:18px">Sessione Studio (Pomodoro)</h4>
+        <div class="pills" id="pomoPills"></div>
+        <div class="pomo-card" id="pomoCard" hidden>
+          <div class="pomo-timer-row">
+            <span class="pomo-time" id="pomoTime">50:00</span>
+            <span class="pomo-badge focus" id="pomoBadge">Studio (Ciclo 1)</span>
+          </div>
+          <div class="pomo-ctrls">
+            <button class="pill on" id="bPomoToggle">Pausa</button>
+            <button class="pill" id="bPomoSkip">Salta fase</button>
+            <button class="pill" id="bPomoBell" title="Ascolta la campana tibetana">🔔 Prova campana</button>
+          </div>
+          <p class="small" id="pomoInfo" style="margin:8px 0 0">Campana tibetana morbida al termine per iniziare la pausa.</p>
+        </div>
+
+        <h4 style="margin-top:18px">Timer Spegnimento</h4>
+        <div class="pills" id="timers"></div>
+        <p class="small" id="timerInfo" style="margin:10px 0 0"></p>
+        <h4 style="margin-top:18px">Rotazione</h4>
+        <div class="pills" id="rots"></div>
+        <p class="small" id="rotInfo" style="margin:10px 0 0"></p>
+      </div>
+      <div class="panel">
+        <h4>Componenti</h4>
+        <ul class="comp" id="comp"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="mixPickerModal" hidden>
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3>Aggiungi un suono al mix</h3>
+      <button class="iconbtn" id="bClosePicker" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-cats" id="pickerCats"></div>
+  </div>
+</div>
+
+<div class="mini" id="mini">
+  <span id="miniName"></span>
+  <button class="iconbtn" id="miniPlay" aria-label="Play/pausa"></button>
+  <button class="iconbtn" id="miniOpen" aria-label="Apri" title="Apri"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+
+<script>
+'use strict';
+/* =========================================================================
+   Utilità
+   ========================================================================= */
+const TAU = Math.PI * 2;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const lr = (a, b) => a * Math.pow(b / a, Math.random());          // log-uniforme
+const pick = a => a[(Math.random() * a.length) | 0];
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const RANGE_DB = 50;                                                 // escursione del cursore
+const lvl = v => v <= 0.004 ? 0 : Math.pow(10, -RANGE_DB * (1 - v) / 20);
+
+/* --- filtri in JS (RBJ), usati per generare i campioni --- */
+function coef(type, f, Q, sr) {
+  const w = TAU * f / sr, c = Math.cos(w), s = Math.sin(w), a = s / (2 * Q);
+  let b0, b1, b2;
+  if (type === 'lowpass') { b0 = (1 - c) / 2; b1 = 1 - c; b2 = (1 - c) / 2; }
+  else if (type === 'highpass') { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = (1 + c) / 2; }
+  else { b0 = a; b1 = 0; b2 = -a; }                                  // passa-banda, picco 0 dB
+  const a0 = 1 + a;
+  return [b0 / a0, b1 / a0, b2 / a0, (-2 * c) / a0, (1 - a) / a0];
+}
+// circular=true: due passate, così la fine del loop si raccorda all'inizio senza scatti
+function filt(x, co, circular) {
+  const [b0, b1, b2, a1, a2] = co, n = x.length, y = new Float32Array(n);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let p = circular ? 0 : 1; p < 2; p++)
+    for (let i = 0; i < n; i++) {
+      const xi = x[i], yi = b0 * xi + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = xi; y2 = y1; y1 = yi;
+      if (p) y[i] = yi;
+    }
+  return y;
+}
+function normRms(x, target) {
+  let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i];
+  const k = target / Math.sqrt(s / x.length || 1e-12);
+  for (let i = 0; i < x.length; i++) x[i] *= k;
+  return x;
+}
+function normPeak(x, p = 0.9) {
+  let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+  const k = m > 0 ? p / m : 0;
+  for (let i = 0; i < x.length; i++) x[i] *= k;
+  return x;
+}
+function fadeTail(x, frac = 0.15) {
+  const n = x.length, m = Math.max(1, Math.floor(n * frac));
+  for (let i = 0; i < m; i++) x[n - 1 - i] *= i / m;
+  return x;
+}
+
+/* --- rumori di base --- */
+function whiteArr(n) { const x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; return x; }
+function pinkArr(n) {                                                // filtro di Paul Kellet, circolare
+  const w = whiteArr(n), y = new Float32Array(n);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let p = 0; p < 2; p++)
+    for (let i = 0; i < n; i++) {
+      const x = w[i];
+      b0 = .99886 * b0 + x * .0555179; b1 = .99332 * b1 + x * .0750759; b2 = .969 * b2 + x * .153852;
+      b3 = .8665 * b3 + x * .3104856; b4 = .55 * b4 + x * .5329522; b5 = -.7616 * b5 - x * .016898;
+      const o = b0 + b1 + b2 + b3 + b4 + b5 + b6 + x * .5362; b6 = x * .115926;
+      if (p) y[i] = o;
+    }
+  return y;
+}
+function brownArr(n) {
+  const w = whiteArr(n), y = new Float32Array(n); let b = 0;
+  for (let p = 0; p < 2; p++) for (let i = 0; i < n; i++) { b = .998 * b + w[i] * .06; if (p) y[i] = b; }
+  return y;
+}
+
+/* --- grani (gocce, crepitii, bolle, tuoni) --- */
+function burst(sr, { dur, dec, ty, f, Q, att = .0003 }) {
+  const n = Math.ceil(dur * sr), x = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / sr; x[i] = (Math.random() * 2 - 1) * Math.exp(-t / dec) * Math.min(1, t / att); }
+  return normPeak(fadeTail(filt(x, coef(ty, f, Q, sr))));
+}
+// bolla d'acqua (modello di van den Doel): sinusoide che sale di tono e si smorza
+function bubble(sr, f0, xi = 0.1) {
+  const d = 0.043 * f0 + 0.0014 * Math.pow(f0, 1.5), tau = 1 / d;
+  const n = Math.ceil(sr * Math.min(.25, tau * 6)), x = new Float32Array(n);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr; ph += TAU * f0 * (1 + xi * d * t) / sr;
+    x[i] = Math.sin(ph) * Math.exp(-t / tau) * Math.min(1, t / .0006);
+  }
+  return normPeak(fadeTail(x, .1));
+}
+function popGrain(sr) {
+  const n = Math.ceil(.08 * sr), x = new Float32Array(n);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.exp(-(i / sr) / .0008);
+  const r = filt(x, coef('bandpass', rnd(700, 2200), rnd(4, 9), sr)), h = filt(x, coef('highpass', 1500, .7, sr));
+  for (let i = 0; i < n; i++) r[i] = r[i] * 2.5 + h[i] * .6;
+  return normPeak(fadeTail(r));
+}
+function thunderGrain(sr) {
+  const dur = rnd(6, 10), n = Math.ceil(dur * sr), w = whiteArr(n), y = new Float32Array(n);
+  let b = 0; for (let i = 0; i < n; i++) { b = .995 * b + w[i] * .1; y[i] = b; }
+  const z = filt(filt(y, coef('lowpass', rnd(180, 320), .7, sr)), coef('highpass', 25, .7, sr));
+  const K = 3 + (Math.random() * 4 | 0), bumps = [];
+  let tt = rnd(.05, .4);
+  for (let k = 0; k < K; k++) { bumps.push({ t: tt, a: rnd(.35, 1) * Math.exp(-tt / 3.5), r: rnd(.08, .4), d: rnd(.6, 1.8) }); tt += rnd(.3, 1.6); }
+  const crack = Math.random() < .4;
+  const cr = crack ? filt(whiteArr(Math.ceil(.5 * sr)), coef('bandpass', 1500, .6, sr)) : null;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr; let e = 0;
+    for (const q of bumps) { const u = t - q.t; e += u < 0 ? q.a * Math.exp(u / q.r) : q.a * Math.exp(-u / q.d); }
+    z[i] *= e;
+    if (cr && i < cr.length) z[i] += cr[i] * Math.exp(-t / .06) * .35 * Math.min(1, t / .002);
+  }
+  normPeak(z);
+  return fadeTail(z, .08);
+}
+const GEN = {
+  drop:   sr => burst(sr, { dur: .03, dec: rnd(.002, .006), ty: 'bandpass', f: rnd(1200, 3500), Q: rnd(.8, 2) }),
+  tick:   sr => burst(sr, { dur: .008, dec: rnd(.0005, .0015), ty: 'highpass', f: rnd(3000, 7000), Q: .7 }),
+  fine:   sr => burst(sr, { dur: .006, dec: rnd(.0003, .0008), ty: 'highpass', f: rnd(6000, 9500), Q: .7 }),
+  thud:   sr => burst(sr, { dur: .15, dec: rnd(.012, .03), ty: 'bandpass', f: rnd(180, 420), Q: rnd(1, 2) }),
+  knock:  sr => burst(sr, { dur: .2, dec: rnd(.015, .035), ty: 'bandpass', f: rnd(160, 340), Q: rnd(3, 6) }),
+  crack:  sr => burst(sr, { dur: .03, dec: rnd(.001, .003), ty: 'bandpass', f: rnd(1800, 4500), Q: rnd(1, 2.5) }),
+  pebble: sr => burst(sr, { dur: .025, dec: rnd(.001, .004), ty: 'bandpass', f: rnd(2500, 6000), Q: rnd(2, 5) }),
+  leaf:   sr => burst(sr, { dur: .012, dec: rnd(.001, .003), ty: 'bandpass', f: rnd(2000, 5500), Q: rnd(.7, 1.5) }),
+  pop:    sr => popGrain(sr),
+  plink:  sr => bubble(sr, rnd(1400, 3200), .3),
+  bubL:   sr => bubble(sr, rnd(150, 400)),
+  bubM:   sr => bubble(sr, rnd(400, 900)),
+  bubH:   sr => bubble(sr, rnd(900, 1800)),
+  bubS:   sr => bubble(sr, rnd(1800, 3800)),
+  thunder: sr => thunderGrain(sr),
+  cup: sr => {
+    const f = rnd(2200, 4200), dur = rnd(.08, .16), n = Math.ceil(dur * sr), x = new Float32Array(n), tau = rnd(.015, .04);
+    for (let i = 0; i < n; i++) { const t = i / sr; x[i] = (Math.sin(TAU * f * t) * .7 + Math.sin(TAU * f * 2.14 * t) * .25 + (Math.random() * 2 - 1) * .05) * Math.exp(-t / tau); }
+    return normPeak(fadeTail(x, .1));
+  },
+  spoon: sr => {
+    const f = rnd(4800, 7800), dur = .06, n = Math.ceil(dur * sr), x = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const t = i / sr; x[i] = (Math.sin(TAU * f * t) * .6 + Math.sin(TAU * f * 1.62 * t) * .35) * Math.exp(-t / .009); }
+    return normPeak(fadeTail(x, .1));
+  },
+  bird: sr => {
+    const dur = rnd(.09, .22), n = Math.ceil(dur * sr), x = new Float32Array(n);
+    const f0 = rnd(2800, 4200), f1 = f0 + rnd(-500, 700), vibF = rnd(18, 32), vibD = rnd(120, 350);
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, u = t / dur, f = f0 + (f1 - f0) * u + Math.sin(TAU * vibF * t) * vibD;
+      ph += TAU * f / sr; x[i] = Math.sin(ph) * Math.sin(Math.PI * u);
+    }
+    return normPeak(fadeTail(x, .05));
+  },
+  glass: sr => burst(sr, { dur: .025, dec: rnd(.001, .003), ty: 'bandpass', f: rnd(3600, 7200), Q: rnd(3, 7) }),
+  page: sr => {
+    const dur = rnd(.18, .36), n = Math.ceil(dur * sr), w = whiteArr(n);
+    const y = filt(w, coef('bandpass', rnd(1800, 3600), 1.2, sr));
+    for (let i = 0; i < n; i++) { const u = i / n, env = u < .3 ? Math.sin(Math.PI * u / .6) : Math.cos(Math.PI * (u - .3) / 1.4); y[i] *= Math.max(0, env); }
+    return normPeak(fadeTail(y, .15));
+  },
+  pencil: sr => {
+    const dur = rnd(.04, .08), n = Math.ceil(dur * sr), w = whiteArr(n);
+    const y = filt(w, coef('bandpass', rnd(3200, 5600), 2.4, sr));
+    for (let i = 0; i < n; i++) y[i] *= Math.sin(Math.PI * (i / n));
+    return normPeak(fadeTail(y, .1));
+  },
+  clockTick: sr => burst(sr, { dur: .012, dec: .002, ty: 'bandpass', f: rnd(1400, 2000), Q: 3.5 }),
+  // batteria lo-fi: cassa (sinusoide che scende di tono), rullante (rumore + corpo), charleston
+  lofiKick: sr => {
+    const n = Math.ceil(.45 * sr), x = new Float32Array(n), f0 = rnd(42, 50); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = i / sr; ph += TAU * (f0 + 75 * Math.exp(-t / .03)) / sr; x[i] = Math.sin(ph) * Math.exp(-t / .16) * Math.min(1, t / .002); }
+    return normPeak(fadeTail(x, .1));
+  },
+  lofiSnare: sr => {
+    const n = Math.ceil(.35 * sr), w = filt(filt(whiteArr(n), coef('bandpass', rnd(1600, 2200), .8, sr)), coef('lowpass', 5200, .7, sr)), x = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const t = i / sr; x[i] = w[i] * Math.exp(-t / .075) * 1.2 + Math.sin(TAU * 185 * t) * Math.exp(-t / .045) * .5; }
+    return normPeak(fadeTail(x, .1));
+  },
+  lofiHat: sr => {
+    const n = Math.ceil(.12 * sr), dec = rnd(.012, .03), w = filt(filt(whiteArr(n), coef('highpass', 6500, .7, sr)), coef('lowpass', 11000, .7, sr));
+    for (let i = 0; i < n; i++) w[i] *= Math.exp(-(i / sr) / dec);
+    return normPeak(fadeTail(w, .1));
+  },
+};
+const POOL_N = { thunder: 4, bird: 16, page: 8, cup: 8, spoon: 8, pencil: 8, lofiKick: 4, lofiSnare: 6, lofiHat: 8 };
+
+/* --- cache per contesto audio --- */
+const CACHE = new WeakMap();
+function cacheOf(ctx) { let c = CACHE.get(ctx); if (!c) { c = { pools: {}, loops: {} }; CACHE.set(ctx, c); } return c; }
+function toBuf(ctx, chans, sr = ctx.sampleRate) {
+  const b = ctx.createBuffer(chans.length, chans[0].length, sr);
+  chans.forEach((d, i) => b.copyToChannel(d, i));
+  return b;
+}
+function bases(ctx) {
+  const c = cacheOf(ctx); if (c.base) return c.base;
+  const n = Math.round(ctx.sampleRate * 12);
+  const mk = gen => toBuf(ctx, [normRms(gen(n), .2), normRms(gen(n), .2)]);   // L e R indipendenti: suono ampio
+  // segnali di controllo: valori casuali in [-1,1] raccordati, un punto al secondo (a velocità 1)
+  const ctrl = [];
+  for (let k = 0; k < 4; k++) {
+    const csr = 8000, N = 48, len = N * csr, d = new Float32Array(len);
+    const pts = Array.from({ length: N }, () => rnd(-1, 1));
+    for (let i = 0; i < len; i++) {
+      const u = i / csr, j = Math.floor(u), fr = u - j, a = pts[j % N], b = pts[(j + 1) % N];
+      d[i] = a + (b - a) * (1 - Math.cos(Math.PI * fr)) / 2;
+    }
+    ctrl.push(toBuf(ctx, [d], csr));
+  }
+  return (c.base = { white: mk(whiteArr), pink: mk(pinkArr), brown: mk(brownArr), ctrl });
+}
+function poolOf(ctx, name) {
+  const c = cacheOf(ctx);
+  if (!c.pools[name]) {
+    const data = Array.from({ length: POOL_N[name] || 24 }, () => GEN[name](ctx.sampleRate));
+    c.pools[name] = { data, bufs: data.map(d => toBuf(ctx, [d])) };
+  }
+  return c.pools[name];
+}
+// funzione lenta e liscia in [0,1] per far "addensare" gli eventi
+function slow(speed) {
+  const p1 = rnd(0, TAU), p2 = rnd(0, TAU);
+  return t => .5 + .5 * (.6 * Math.sin(TAU * speed * t + p1) + .4 * Math.sin(TAU * speed * 2.37 * t + p2));
+}
+
+/* =========================================================================
+   Motore: un suono = 10 canali, ognuno con il suo cursore
+   ========================================================================= */
+class Engine {
+  constructor(ctx, dest, def) {
+    this.ctx = ctx; this.def = def; this.base = bases(ctx);
+    this.sources = []; this.events = []; this.ch = [];
+    this.bus = ctx.createGain(); this.bus.gain.value = 0; this.bus.connect(dest);
+    const shared = def.setup ? def.setup(this.io(null)) : {};
+    def.channels.forEach((cd, i) => {
+      const trim = ctx.createGain(), g = ctx.createGain(), an = ctx.createGain();
+      trim.gain.value = cd.lv ?? 1; g.gain.value = 0;
+      trim.connect(g).connect(an).connect(this.bus);
+      const ch = { i, cd, trim, g, an, value: 0, anim: 1, animT: 1 };
+      this.ch.push(ch);
+      cd.b(this.io(ch), shared);
+    });
+    this.shared = shared;
+  }
+  setMode(v, instant) { if (this.def.modes) this.def.modes.apply(this.shared, v, this.ctx, instant); }
+  io(ch) {
+    const E = this, ctx = this.ctx, base = this.base, out = ch ? ch.trim : null;
+    const reg = s => (E.sources.push(s), s);
+    const io = {
+      ctx, out, post: ch ? ch.an : null,      // post: il canale dopo il suo cursore (per il riverbero)
+      noise(type = 'pink', rate) {
+        const s = ctx.createBufferSource(); s.buffer = base[type]; s.loop = true;
+        s.playbackRate.value = rate ?? rnd(.94, 1.06); s._off = rnd(0, 11); return reg(s);
+      },
+      bq(type, f, Q = .7) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = Q; return b; },
+      gain(v) { const g = ctx.createGain(); g.gain.value = v; return g; },
+      osc(type, f) { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; return reg(o); },
+      // modulazione lenta e casuale di un parametro: valore ± depth, "speed" cambi al secondo
+      mod(param, depth, speed) {
+        const s = ctx.createBufferSource(); s.buffer = pick(base.ctrl); s.loop = true;
+        s.playbackRate.value = speed; s._off = rnd(0, 40);
+        s.connect(io.gain(depth)).connect(param); reg(s);
+      },
+      // strato continuo: rumore -> filtri -> livello (eventualmente modulato) -> canale
+      cont({ noise = 'pink', f = [], level = 1, gm, fm, rate } = {}) {
+        let node = io.noise(noise, rate); const fs = [];
+        for (const [ty, fr, q] of f) { const b = io.bq(ty, fr, q); node.connect(b); node = b; fs.push(b); }
+        const g = io.gain(level); node.connect(g).connect(out);
+        if (gm) io.mod(g.gain, gm[0] * level, gm[1]);
+        if (fm) io.mod(fs[0].frequency, fm[0], fm[1]);
+        return g;
+      },
+      // eventi casuali (processo di Poisson); cluster>0 li fa arrivare a ondate
+      events({ rate, cluster = 0, speed = .2, first, interval, fire }) {
+        const sm = slow(speed), maxR = rate * (1 + cluster);
+        const iv = interval || (t => {
+          let dt = 0;
+          for (let k = 0; k < 2000; k++) {
+            dt += -Math.log(1 - Math.random()) / maxR;
+            if (Math.random() < (1 + cluster * (2 * sm(t + dt) - 1)) / (1 + cluster)) return dt;
+          }
+          return dt;
+        });
+        E.events.push({ first: first || iv, interval: iv, fire, ch });
+      },
+      clock(interval, first) { const ls = []; E.events.push({ first: first || interval, interval, fire: t => ls.forEach(f => f(t)), ch: null }); return ls; },
+      on(clock, fn) { clock.push(t => { if (ch.value > 0) fn(t); }); },
+      pool(name) { return poolOf(ctx, name).bufs; },
+      hit(buf, t, { gain = 1, pan = 0, rate = 1 } = {}) {
+        const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
+        const g = ctx.createGain(); g.gain.value = gain;
+        const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1);
+        s.connect(g).connect(p).connect(out); s.start(t);
+        s.onended = () => { s.disconnect(); g.disconnect(); p.disconnect(); };
+      },
+      // un'"onda": rumore filtrato con inviluppo lento (attacco a, tenuta h, rilascio r)
+      swell(t, { noise = 'pink', type = 'bandpass', f0, f1, Q = .7, a, h = 0, r, peak = 1, pan = 0 }) {
+        const s = ctx.createBufferSource(); s.buffer = base[noise]; s.loop = true; s.playbackRate.value = rnd(.95, 1.05);
+        const f = io.bq(type, f0, Q);
+        f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + a); f.frequency.setTargetAtTime(f0, t + a + h, r / 2);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a);
+        g.gain.setValueAtTime(peak, t + a + h); g.gain.setTargetAtTime(0, t + a + h, r / 3);
+        const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1);
+        s.connect(f).connect(g).connect(p).connect(out);
+        s.start(t, rnd(0, 10)); s.stop(t + a + h + r * 2);
+        s.onended = () => { s.disconnect(); f.disconnect(); g.disconnect(); p.disconnect(); };
+      },
+      // loop pre-calcolato di tantissimi grani (per eventi troppo fitti da generare uno a uno)
+      // breve bip elettronico (strumenti di bordo)
+      blip(t, f, dur = .08, gain = .5, type = 'sine') {
+        const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .005);
+        g.gain.setValueAtTime(gain, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .03);
+        const p = ctx.createStereoPanner(); p.pan.value = rnd(-.5, .5);
+        o.connect(g).connect(p).connect(out); o.start(t); o.stop(t + dur + .05);
+        o.onended = () => { o.disconnect(); g.disconnect(); p.disconnect(); };
+      },
+      loop(name, { seconds = 12, rate, gain = [.15, 1], cluster = 0, level = 1, gm, spread = 1 }) {
+        const key = [name, seconds, rate, gain, cluster, spread].join('|'), c = cacheOf(ctx);
+        if (!c.loops[key]) {
+          const sr = ctx.sampleRate, n = Math.round(seconds * sr), L = new Float32Array(n), R = new Float32Array(n);
+          const P = poolOf(ctx, name).data, ph1 = rnd(0, TAU), ph2 = rnd(0, TAU);
+          const env = u => (1 + cluster * (.6 * Math.sin(TAU * 2 * u + ph1) + .4 * Math.sin(TAU * 5 * u + ph2))) / (1 + cluster);
+          const count = Math.round(rate * seconds);
+          for (let k = 0; k < count; k++) {
+            let pos = Math.random();
+            for (let tr = 0; tr < 50 && Math.random() > env(pos); tr++) pos = Math.random();
+            const gr = pick(P), gg = lr(gain[0], gain[1]), pn = rnd(-1, 1) * spread;
+            const gl = gg * Math.cos((pn + 1) * Math.PI / 4), grr = gg * Math.sin((pn + 1) * Math.PI / 4);
+            const st = Math.floor(pos * n);
+            for (let i = 0; i < gr.length; i++) { const j = (st + i) % n; L[j] += gr[i] * gl; R[j] += gr[i] * grr; }
+          }
+          let s = 0; for (let i = 0; i < n; i++) s += L[i] * L[i] + R[i] * R[i];
+          const k = .2 / Math.sqrt(s / (2 * n) || 1e-12);
+          for (let i = 0; i < n; i++) { L[i] *= k; R[i] *= k; }
+          c.loops[key] = toBuf(ctx, [L, R]);
+        }
+        const s = ctx.createBufferSource(); s.buffer = c.loops[key]; s.loop = true; s._off = rnd(0, seconds - .5); reg(s);
+        const g = io.gain(level); s.connect(g).connect(out);
+        if (gm) io.mod(g.gain, gm[0] * level, gm[1]);
+        return g;
+      },
+    };
+    return io;
+  }
+  setValue(i, v, instant) {
+    const ch = this.ch[i]; ch.value = v;
+    if (instant) ch.g.gain.value = lvl(v);
+    else ch.g.gain.setTargetAtTime(lvl(v), this.ctx.currentTime, .04);
+  }
+  start(t, fade = .6) {
+    if (this.started) return;
+    this.started = true;
+    for (const s of this.sources) s.start(t, s._off || 0);
+    for (const e of this.events) e.next = t + e.first(t);
+    this.bus.gain.setValueAtTime(0, t);
+    this.bus.gain.linearRampToValueAtTime(this.def.gain ?? 1, t + fade);
+  }
+  schedule(until, now = 0) {
+    for (const e of this.events) {
+      if (e.next < now) e.next = now + rnd(0, .05);
+      while (e.next < until) {
+        if (!e.ch || e.ch.value > 0) e.fire(e.next);
+        e.next += Math.max(1e-4, e.interval(e.next));
+      }
+    }
+  }
+  animStep(on) {
+    const now = this.ctx.currentTime;
+    for (const ch of this.ch) {
+      ch.animT = on ? clamp(ch.animT + rnd(-.3, .3), .25, 1) : 1;
+      ch.an.gain.setTargetAtTime(ch.animT, now, 2.5);
+    }
+  }
+  stop(tau = .1) {
+    const p = this.bus.gain, t = this.ctx.currentTime;
+    if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); }
+    p.setTargetAtTime(0, t, tau);
+    this.events = [];
+    const src = this.sources, bus = this.bus;
+    setTimeout(() => { for (const s of src) { try { s.stop(); } catch (e) {} } bus.disconnect(); }, tau * 8000);
+  }
+}
+
+/* =========================================================================
+   I suoni. Ogni canale: n = nome, d = descrizione, lv = livello interno
+   (tarato misurando la loudness), b = costruzione del grafo audio.
+   ========================================================================= */
+const RAINBOW = ['#7a4316', '#d42424', '#ff5a2e', '#d6e81c', '#4cc43a', '#3be0b4', '#2ec4e8', '#2b4cf2', '#9a2bd6', '#c9a3ff'];
+const P = (...a) => a;   // preset = 10 valori 0..1
+
+
+const SOUNDS_STUDY = [
+{
+  id: 'caffe', name: 'Caffetteria universitaria', cat: 'Ambienti per lo studio', tint: ['#28180e', '#422818'], gain: 1.55,
+  desc: 'Il brusio caldo di un caffè: mormorio di voci, ceramica di tazzine, cucchiaini e vapore. Stimola il pensiero astratto.',
+  channels: [
+    { n: 'Brusio di fondo', d: 'Frequenze basse e avvolgenti del locale', lv: 0.65,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 180, .7]], gm: [.25, .08] }) },
+    { n: 'Mormorio voci', d: 'Formanti vocali maschili e femminili indistinte', lv: 0.58,
+      b: io => {
+        const b1 = io.bq('bandpass', 650, 2.2), b2 = io.bq('bandpass', 1400, 2.5), g = io.gain(1);
+        const s = io.noise('pink'); s.connect(b1).connect(g); s.connect(b2).connect(g);
+        g.connect(io.out); io.mod(g.gain, .45, .35);
+      } },
+    { n: 'Chiacchiere', d: 'Sillabazione lontana non comprensibile', lv: 0.42,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 2200, 3]], gm: [.6, .8] }) },
+    { n: 'Tazzine', d: 'Risonanza di piattini e tazzine in ceramica', lv: 0.85,
+      b: io => { const C = io.pool('cup'); io.events({ rate: 1 / 7, cluster: .5, fire: t => io.hit(pick(C), t, { gain: lr(.2, 1), pan: rnd(-.7, .7), rate: rnd(.9, 1.1) }) }); } },
+    { n: 'Cucchiaini', d: 'Tintinnio metallico leggero di cucchiaini', lv: 0.55,
+      b: io => { const S = io.pool('spoon'); io.events({ rate: 1 / 10, cluster: .4, fire: t => io.hit(pick(S), t, { gain: lr(.15, .8), pan: rnd(-.6, .6), rate: rnd(.95, 1.1) }) }); } },
+    { n: 'Macchina caffè', d: 'Vapore compresso e macinatura in lontananza', lv: 0.62,
+      b: io => { io.events({ rate: 1 / 30, first: () => rnd(5, 15), fire: t => io.swell(t, { noise: 'white', type: 'bandpass', f0: 1200, f1: 2200, a: 1.2, h: 2, r: 2, peak: .75, pan: rnd(-.3, .3) }) }); } },
+    { n: 'Passi e sedie', d: 'Movimento felpato nel locale', lv: 0.72,
+      b: io => { const K = io.pool('knock'), T = io.pool('thud'); io.events({ rate: 1 / 16, cluster: .3, fire: t => io.hit(pick(Math.random() < .6 ? T : K), t, { gain: lr(.2, .8), pan: rnd(-.8, .8) }) }); } },
+    { n: 'Atmosfera sala', d: 'Luce e respiro della stanza', lv: 0.45,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 2600, .8]], gm: [.2, .05] }) },
+    { n: 'Strada fuori', d: 'Traffico filtrato dalla vetrata', lv: 0.52,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 110, .7]], gm: [.2, .06] }) },
+    { n: 'Fruscio acuto', d: 'Aria e brillantezza del locale', lv: 0.18,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 8500, .7]], gm: [.3, .08] }) },
+  ],
+  presets: {
+    'Caffè accogliente': P(0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.45, 0.6, 0.35, 0.25),
+    'Tavolino d\'angolo': P(0.7, 0.65, 0.5, 0.55, 0.4, 0.35, 0.3, 0.5, 0.4, 0.2),
+    'Ora di punta': P(0.95, 0.9, 0.85, 0.85, 0.8, 0.75, 0.6, 0.7, 0.35, 0.3),
+    'Solo brusio': P(0.9, 0.85, 0.7, 0, 0, 0, 0.2, 0.6, 0.3, 0.15),
+    'Bancone': P(0.75, 0.7, 0.6, 0.9, 0.85, 0.85, 0.4, 0.55, 0.2, 0.25),
+  },
+  def: 'Caffè accogliente',
+},
+{
+  id: 'biblioteca', name: 'Biblioteca accademica', cat: 'Ambienti per lo studio', tint: ['#142018', '#263426'], gain: 1.82,
+  desc: 'Silenzio operoso: sfoglio di pagine, matita su carta, respiri ovattati e acustica monumentale per il massimo focus.',
+  channels: [
+    { n: 'Grande sala', d: 'Risonanza profonda sub-bassa della volta', lv: 0.72,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 65, .7]], gm: [.15, .03] }) },
+    { n: 'Sfoglio pagine', d: 'Pagine di libro voltate con calma', lv: 0.92,
+      b: io => { const P_ = io.pool('page'); io.events({ rate: 1 / 12, cluster: .4, fire: t => io.hit(pick(P_), t, { gain: lr(.3, 1), pan: rnd(-.7, .7), rate: rnd(.9, 1.1) }) }); } },
+    { n: 'Carte e appunti', d: 'Fruscio periodico di fogli sottili', lv: 0.48,
+      b: io => { const L = io.pool('leaf'); io.events({ rate: 1 / 8, fire: t => io.hit(pick(L), t, { gain: lr(.1, .6), pan: rnd(-.8, .8) }) }); } },
+    { n: 'Matita su carta', d: 'Tratto morbido di grafite durante gli appunti', lv: 0.88,
+      b: io => { const Pc = io.pool('pencil'); io.events({ rate: 1 / 6, cluster: .7, speed: .25, fire: t => { for (let k = 0; k < 3; k++) io.hit(pick(Pc), t + k * rnd(.06, .14), { gain: lr(.2, .9), pan: rnd(-.5, .5) }); } }); } },
+    { n: 'Penna stilografica', d: 'Fruscio continuo e delicato di scrittura', lv: 0.12,
+      b: io => io.loop('fine', { rate: 25, gain: [.02, .3] }) },
+    { n: 'Pendolo sommesso', d: 'Battito discreto e rassicurante dei secondi', lv: 0.75,
+      b: io => { const C = io.pool('clockTick'); io.events({ interval: () => 1, first: () => .5, fire: t => io.hit(pick(C), t, { gain: .45, pan: -.2 }) }); } },
+    { n: 'Passi felpati', d: 'Passi lontani sul legno o moquette', lv: 0.65,
+      b: io => { const T = io.pool('thud'); io.events({ rate: 1 / 22, fire: t => io.hit(pick(T), t, { gain: lr(.15, .6), pan: rnd(-.8, .8), rate: .75 }) }); } },
+    { n: 'Presenza umana', d: 'Respiro ovattato e concentrazione nella stanza', lv: 0.52,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 450, 1.4]], gm: [.3, .06] }) },
+    { n: 'Lucernario', d: 'Pioggia sottile e lontana sui vetri del tetto', lv: 0.08,
+      b: io => io.loop('tick', { rate: 60, gain: [.01, .25] }) },
+    { n: 'Aria ovattata', d: 'Silenzio filtrato della stanza protetta', lv: 0.22,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 3800, .7]], gm: [.2, .04] }) },
+  ],
+  presets: {
+    'Sala antica': P(0.85, 0.8, 0.65, 0.75, 0.5, 0.45, 0.4, 0.55, 0.35, 0.25),
+    'Tavolo isolato': P(0.7, 0.9, 0.6, 0.85, 0.65, 0, 0.2, 0.45, 0.25, 0.2),
+    'Studio notturno': P(0.65, 0.6, 0.4, 0.75, 0.5, 0.7, 0.15, 0.5, 0.6, 0.2),
+    'Puro silenzio ovattato': P(0.9, 0.3, 0.2, 0.3, 0.15, 0, 0.1, 0.7, 0.25, 0.35),
+  },
+  def: 'Sala antica',
+},
+{
+  id: 'foresta', name: 'Foresta e canti d\'uccelli', cat: 'Ambienti per lo studio', tint: ['#0d2816', '#1c3c22'], gain: 1.88,
+  desc: 'Brezza tra le fronde, cinguettii discreti e acqua limpida. Ripristina l\'attenzione e allontana la stanchezza mentale.',
+  channels: [
+    { n: 'Vento nei rami', d: 'Fruscio grave e continuo del vento tra i rami', lv: 0.7,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 190, .7]], gm: [.4, .06] }) },
+    { n: 'Fronde di foglie', d: 'Onde morbide di foglie al vento', lv: 0.62,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 750, .9]], gm: [.45, .1] }) },
+    { n: 'Pettirosso', d: 'Cinguettio solista melodico a intervalli', lv: 0.92,
+      b: io => { const B = io.pool('bird'); io.events({ rate: 1 / 10, cluster: .5, fire: t => io.hit(pick(B), t, { gain: lr(.3, 1), pan: rnd(-.5, .5), rate: rnd(.95, 1.05) }) }); } },
+    { n: 'Richiami nel bosco', d: 'Cinguettii lontani e polifonici', lv: 0.65,
+      b: io => { const B = io.pool('bird'); io.events({ rate: 1 / 6, cluster: .6, fire: t => io.hit(pick(B), t, { gain: lr(.1, .5), pan: rnd(-.9, .9), rate: rnd(.8, 1.25) }) }); } },
+    { n: 'Ruscello montano', d: 'Acqua limpida che scorre su sassi', lv: 0.78,
+      b: io => {
+        const B = io.pool('bubM'); io.events({ rate: 18, cluster: .4, fire: t => io.hit(pick(B), t, { gain: lr(.1, .8), pan: rnd(-.5, .5), rate: rnd(.9, 1.1) }) });
+        io.cont({ noise: 'pink', f: [['bandpass', 1200, 1.2]], level: .35, gm: [.3, .3] });
+      } },
+    { n: 'Sottobosco', d: 'Rametti e pigne mossi dalla brezza', lv: 0.68,
+      b: io => { const C = io.pool('crack'), P_ = io.pool('pebble'); io.events({ rate: 1 / 12, fire: t => io.hit(pick(Math.random() < .6 ? C : P_), t, { gain: lr(.1, .6), pan: rnd(-.8, .8) }) }); } },
+    { n: 'Brezza pomeridiana', d: 'Soffio d\'aria modulato a ondate', lv: 0.45,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 2200, 1.2]], gm: [.5, .07] }) },
+    { n: 'Grilli e cicale', d: 'Ronzio estivo discreto ad alta frequenza', lv: 0.32,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 5200, 10]], gm: [.8, 3.5] }) },
+    { n: 'Fruscio d\'erba', d: 'Erba mossa dalla brezza', lv: 0.38,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 3600, 2]], gm: [.35, .12] }) },
+    { n: 'Aria pura', d: 'Altissime frequenze della natura aperta', lv: 0.16,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 9200, .7]], gm: [.25, .05] }) },
+  ],
+  presets: {
+    'Bosco luminoso': P(0.8, 0.85, 0.8, 0.7, 0.65, 0.4, 0.6, 0.35, 0.5, 0.35),
+    'Canto del mattino': P(0.7, 0.75, 0.95, 0.85, 0.5, 0.3, 0.45, 0.15, 0.4, 0.3),
+    'Ruscello e pini': P(0.9, 0.85, 0.45, 0.5, 0.9, 0.5, 0.65, 0.25, 0.55, 0.35),
+    'Pomeriggio quieto': P(0.75, 0.8, 0.55, 0.6, 0.5, 0.3, 0.55, 0.75, 0.5, 0.3),
+    'Solo uccellini': P(0.4, 0.4, 0.95, 0.9, 0.3, 0.2, 0.3, 0.2, 0.25, 0.2),
+  },
+  def: 'Bosco luminoso',
+},
+{
+  id: 'temporale', name: 'Temporale alla finestra', cat: 'Ambienti per lo studio', tint: ['#121828', '#20283c'], gain: 1.68,
+  desc: 'Pioggia battente sul vetro, tuoni lontani e calore della stanza: crea una bolla protettiva che favorisce la massima concentrazione.',
+  channels: [
+    { n: 'Tuono profondo', d: 'Rombo sismico lontano a 40 Hz', lv: 1.15,
+      b: io => { const T = io.pool('thunder'); io.events({ rate: 1 / 45, first: () => rnd(6, 18), fire: t => io.hit(pick(T), t, { gain: rnd(.5, 1), pan: rnd(-.5, .5), rate: rnd(.75, .95) }) }); } },
+    { n: 'Tuono rullante', d: 'Riverbero prolungato tra le nuvole', lv: 0.85,
+      b: io => { const T = io.pool('thunder'); io.events({ rate: 1 / 35, first: () => rnd(15, 30), fire: t => io.hit(pick(T), t, { gain: rnd(.4, .85), pan: rnd(-.7, .7), rate: rnd(1.05, 1.25) }) }); } },
+    { n: 'Gocce sul vetro', d: 'Ticchettio brillante e nitido sulla lastra di vetro', lv: 0.85,
+      b: io => { const G = io.pool('glass'); io.events({ rate: 26, cluster: .5, fire: t => io.hit(pick(G), t, { gain: lr(.1, 1), pan: rnd(-.6, .6), rate: rnd(.9, 1.15) }) }); } },
+    { n: 'Davanzale', d: 'Gocce pesanti che sbattono su pietra o metallo', lv: 0.65,
+      b: io => { const T = io.pool('thud'); io.events({ rate: 14, cluster: .3, fire: t => io.hit(pick(T), t, { gain: lr(.15, .9), pan: rnd(-.7, .7), rate: rnd(.85, 1.1) }) }); } },
+    { n: 'Grondaia', d: 'Scorrimento rapido dell\'acqua nel tubo esterno', lv: 0.28,
+      b: io => {
+        const B = io.pool('bubL'); io.events({ rate: 24, cluster: .6, fire: t => io.hit(pick(B), t, { gain: lr(.15, .8), pan: rnd(.2, .6) }) });
+        io.cont({ noise: 'pink', f: [['bandpass', 520, 2]], level: .28, gm: [.4, .3] });
+      } },
+    { n: 'Bufera esterna', d: 'Il vento che ulula fuori dalla finestra', lv: 0.58,
+      b: io => io.cont({ noise: 'brown', f: [['bandpass', 320, 1.1]], gm: [.6, .1] }) },
+    { n: 'Scroscio cortile', d: 'Pioggia densa sul selciato esterno', lv: 0.38,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 1600, .9]], gm: [.35, .08] }) },
+    { n: 'Calore stanza', d: 'L\'effetto nido: frequenze ovattate interne', lv: 0.62,
+      b: io => io.cont({ noise: 'pink', f: [['lowpass', 240, .7]], gm: [.2, .04] }) },
+    { n: 'Gocciolio lento', d: 'Gocce isolate post-scroscio', lv: 0.78,
+      b: io => { const P_ = io.pool('plink'); io.events({ rate: 2, cluster: .4, fire: t => io.hit(pick(P_), t, { gain: lr(.2, .9), pan: rnd(-.6, .6) }) }); } },
+    { n: 'Aria fredda', d: 'Fruscio acuto della tempesta', lv: 0.12,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 7800, .7]], gm: [.35, .07] }) },
+  ],
+  presets: {
+    'Bolla protetta': P(0.65, 0.5, 0.88, 0.8, 0.65, 0.65, 0.7, 0.9, 0.45, 0.3),
+    'Pioggia battente': P(0.4, 0.3, 0.95, 0.9, 0.8, 0.7, 0.85, 0.7, 0.6, 0.35),
+    'Temporale estivo': P(0.85, 0.8, 0.8, 0.7, 0.5, 0.8, 0.7, 0.6, 0.3, 0.35),
+    'Gocce sui vetri': P(0.2, 0.15, 0.95, 0.75, 0.4, 0.45, 0.5, 0.8, 0.75, 0.25),
+  },
+  def: 'Bolla protetta',
+}
+];
+
+const SOUNDS_BASE = [
+{
+  id: 'rumore', name: 'Rumore colorato', cat: 'Rumori sintetici', tint: ['#1b2733', '#3a2a55'], gain: 1.08,
+  desc: 'Bianco, rosa, marrone e tutte le sfumature: 10 bande di frequenza da regolare.',
+  setup: io => ({ src: io.noise('pink', 1) }),
+  channels: [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000].map((f, i) => ({
+    n: f < 1000 ? Math.round(f) + ' Hz' : (f / 1000) + ' kHz',
+    d: 'Banda di un\'ottava centrata su ' + (f < 1000 ? Math.round(f) + ' Hz' : (f / 1000) + ' kHz') + (i < 2 ? ' (le casse del portatile la riproducono poco)' : ''),
+    b: (io, sh) => { const b = io.bq('bandpass', f, 1.414); sh.src.connect(b).connect(io.out); },
+  })),
+  presets: {
+    'Rosa': P(0.74, 0.74, 0.74, 0.74, 0.74, 0.74, 0.74, 0.74, 0.74, 0.74),
+    'Bianco': P(0.33, 0.39, 0.45, 0.51, 0.57, 0.63, 0.69, 0.75, 0.81, 0.87),
+    'Marrone': P(0.95, 0.89, 0.83, 0.77, 0.71, 0.65, 0.59, 0.53, 0.47, 0.41),
+    'Grigio': P(0.9, 0.84, 0.78, 0.74, 0.7, 0.68, 0.68, 0.7, 0.74, 0.78),
+    'Bassi profondi': P(0.92, 0.92, 0.87, 0.72, 0.47, 0.27, 0.14, 0, 0, 0),
+    'Copri-voci': P(0.3, 0.4, 0.55, 0.75, 0.82, 0.82, 0.76, 0.6, 0.45, 0.35),
+    'Acuti': P(0, 0, 0.18, 0.33, 0.48, 0.63, 0.76, 0.8, 0.78, 0.68),
+    'Cascata': P(0.81, 0.86, 0.86, 0.81, 0.76, 0.7, 0.64, 0.56, 0.46, 0.36),
+  },
+  def: 'Cascata',
+},
+{
+  id: 'pioggia', name: 'Pioggia', cat: 'Natura', tint: ['#10303a', '#1d2448'], gain: 1.8,
+  desc: 'Dalla pioggerella al temporale: gocce, grondaia, scroscio e tuoni lontani.',
+  channels: [
+    { n: 'Tuono', d: 'Tuoni lontani, in media uno ogni 40 secondi', lv: 1.303,
+      b: io => { const T = io.pool('thunder'); io.events({ rate: 1 / 40, first: () => rnd(5, 18), fire: t => io.hit(pick(T), t, { gain: rnd(.4, 1), pan: rnd(-.6, .6), rate: rnd(.8, 1.15) }) }); } },
+    { n: 'Rombo lontano', d: 'Il fondo grave della pioggia sul paesaggio', lv: 0.569,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 140, .7]], gm: [.35, .07] }) },
+    { n: 'Grondaia', d: 'Acqua che scorre in un tubo: bolle gravi e gorgoglio', lv: 0.202,
+      b: io => { const B = io.pool('bubL'); io.events({ rate: 30, cluster: .6, speed: .3, fire: t => io.hit(pick(B), t, { gain: lr(.15, 1), pan: rnd(.1, .6), rate: rnd(.9, 1.1) }) }); io.cont({ noise: 'pink', f: [['bandpass', 500, 2]], level: .25, gm: [.5, .4] }); } },
+    { n: 'Gocce sul tetto', d: 'Colpi sordi su legno e lamiera', lv: 0.562,
+      b: io => { const B = io.pool('thud'); io.events({ rate: 14, cluster: .3, fire: t => io.hit(pick(B), t, { gain: lr(.1, 1), pan: rnd(-.8, .8), rate: rnd(.85, 1.15) }) }); } },
+    { n: 'Pioggia', d: 'Il corpo centrale della pioggia', lv: 0.507,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 1100, .7]], gm: [.25, .05] }) },
+    { n: 'Gocce grosse', d: 'Gocce vicine, una per una', lv: 0.804,
+      b: io => { const B = io.pool('drop'); io.events({ rate: 30, cluster: .4, fire: t => io.hit(pick(B), t, { gain: lr(.05, 1), pan: rnd(-1, 1), rate: rnd(.85, 1.2) }) }); } },
+    { n: 'Scroscio', d: 'Il fruscio intenso, a ondate', lv: 0.272,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 3200, .9]], gm: [.45, .06] }) },
+    { n: 'Gocciolio', d: 'Gocce che cadono in una pozza', lv: 0.832,
+      b: io => { const B = io.pool('plink'); io.events({ rate: 2.5, cluster: .5, fire: t => io.hit(pick(B), t, { gain: lr(.2, 1), pan: rnd(-.7, .7), rate: rnd(.9, 1.1) }) }); } },
+    { n: 'Gocce fini', d: 'Migliaia di goccioline sottili', lv: 0.095,
+      b: io => io.loop('tick', { rate: 400, gain: [.05, 1] }) },
+    { n: 'Fruscio', d: 'L\'aria umida, frequenze più acute', lv: 0.08,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 7000, .7]], gm: [.3, .08] }) },
+  ],
+  presets: {
+    'Pioggia leggera': P(0, 0.65, 0, 0.6, 0.92, 0.8, 0.6, 0.65, 0.9, 0.65),
+    'Acquazzone': P(0.39, 0.79, 0.44, 0.59, 0.89, 0.79, 0.84, 0.29, 0.84, 0.64),
+    'Temporale': P(0.86, 0.76, 0.31, 0.46, 0.79, 0.66, 0.71, 0.21, 0.71, 0.51),
+    'Sotto la tettoia': P(0.35, 0.7, 0.85, 0.95, 0.7, 0.5, 0.45, 0.8, 0.55, 0.35),
+    'Pioggia lontana': P(0.63, 0.88, 0, 0, 0.88, 0, 0.53, 0, 0.48, 0.33),
+  },
+  def: 'Pioggia leggera',
+},
+{
+  id: 'camino', name: 'Camino', cat: 'Natura', tint: ['#3a1608', '#4a2a06'], gain: 1.88,
+  desc: 'Fuoco di legna: brace, fiamma, crepitii e scoppiettii.',
+  channels: [
+    { n: 'Rombo', d: 'Il respiro grave del fuoco', lv: 0.638,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 100, .7]], gm: [.5, .25] }) },
+    { n: 'Legna che cede', d: 'Un ciocco che si assesta, ogni tanto', lv: 1.738,
+      b: io => { const K = io.pool('knock'), C = io.pool('crack'); io.events({ rate: 1 / 10, cluster: .5, fire: t => { const pn = rnd(-.5, .5); io.hit(pick(K), t, { gain: rnd(.5, 1), pan: pn }); for (let k = 0; k < 6; k++) io.hit(pick(C), t + rnd(.02, .6), { gain: lr(.05, .4), pan: pn + rnd(-.2, .2) }); } }); } },
+    { n: 'Fiamma', d: 'Il tremolio della fiamma', lv: 0.582,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 280, .9]], gm: [.6, 1.5] }) },
+    { n: 'Soffio', d: 'L\'aria risucchiata dal tiraggio', lv: 0.432,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 800, .8]], gm: [.5, .9] }) },
+    { n: 'Crepitii grossi', d: 'Schiocchi risonanti, a gruppi', lv: 1.122,
+      b: io => { const B = io.pool('pop'); io.events({ rate: 2.5, cluster: .8, speed: .2, fire: t => io.hit(pick(B), t, { gain: lr(.15, 1), pan: rnd(-.7, .7), rate: rnd(.85, 1.15) }) }); } },
+    { n: 'Crepitii', d: 'Crepitii medi', lv: 0.955,
+      b: io => { const B = io.pool('crack'); io.events({ rate: 12, cluster: .8, speed: .25, fire: t => io.hit(pick(B), t, { gain: lr(.05, 1), pan: rnd(-.8, .8), rate: rnd(.85, 1.2) }) }); } },
+    { n: 'Sibilo', d: 'La linfa che fischia nel legno', lv: 0.55,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 4200, 18]], gm: [.95, .12], fm: [400, .1] }) },
+    { n: 'Scoppiettii', d: 'Scintille fitte', lv: 0.086,
+      b: io => io.loop('tick', { seconds: 14, rate: 60, gain: [.05, 1], cluster: .8 }) },
+    { n: 'Brace', d: 'Il crepitare minuto della brace', lv: 0.076,
+      b: io => io.loop('fine', { rate: 150, gain: [.05, 1], cluster: .5 }) },
+    { n: 'Aria', d: 'Fruscio acuto', lv: 0.078,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 9000, .7]], gm: [.4, .2] }) },
+  ],
+  presets: {
+    'Camino acceso': P(0.84, 0.69, 0.84, 0.69, 0.79, 0.84, 0.49, 0.69, 0.64, 0.39),
+    'Fuoco vivace': P(0.84, 0.69, 0.89, 0.74, 0.84, 0.86, 0.44, 0.74, 0.64, 0.39),
+    'Brace': P(0.85, 0.65, 0.7, 0.6, 0.7, 0.8, 0.55, 0.7, 0.95, 0.5),
+    'Falò all\'aperto': P(0.59, 0.59, 0.89, 0.84, 0.69, 0.79, 0.29, 0.64, 0.44, 0.49),
+  },
+  def: 'Camino acceso',
+},
+{
+  id: 'mare', name: 'Mare', cat: 'Natura', tint: ['#0b2f45', '#0e3d3a'], gain: 1.74,
+  desc: 'Onde che arrivano, si frangono e si ritirano sui ciottoli.',
+  setup: io => ({ wave: io.clock(() => rnd(7, 12), () => rnd(.5, 2)) }),
+  channels: [
+    { n: 'Mare aperto', d: 'Il rombo costante del largo', lv: 0.537,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 220, .7]], gm: [.3, .05] }) },
+    { n: 'Risacca profonda', d: 'Il gonfiarsi grave di ogni onda', lv: 1.216,
+      b: (io, sh) => io.on(sh.wave, t => io.swell(t + rnd(0, .5), { noise: 'brown', type: 'lowpass', f0: 120, f1: 380, a: 2.8, h: .5, r: 3.5, pan: rnd(-.3, .3) })) },
+    { n: 'Onde', d: 'Il corpo dell\'onda', lv: 1.514,
+      b: (io, sh) => io.on(sh.wave, t => io.swell(t + 1.2, { f0: 400, f1: 1000, a: 1.6, h: .6, r: 2.8, peak: rnd(.6, 1), pan: rnd(-.4, .4) })) },
+    { n: 'Vento', d: 'Vento di mare', lv: 0.543,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 450, .7]], gm: [.6, .06] }) },
+    { n: 'Frangenti', d: 'Lo schianto della cresta', lv: 1.622,
+      b: (io, sh) => io.on(sh.wave, t => io.swell(t + 2.6, { noise: 'white', f0: 1200, f1: 2500, Q: .6, a: .5, h: .4, r: 2.2, peak: rnd(.4, 1), pan: rnd(-.5, .5) })) },
+    { n: 'Raffiche', d: 'Folate che fischiano', lv: 0.484,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 1300, 2.5]], gm: [.85, .12], fm: [500, .15] }) },
+    { n: 'Ciottoli', d: 'Sassi trascinati dall\'acqua che si ritira', lv: 1.189,
+      b: (io, sh) => { const B = io.pool('pebble'); io.on(sh.wave, t => { const pn = rnd(-.4, .4); for (let k = 0; k < 90; k++) { const u = Math.pow(Math.random(), 1.6); io.hit(pick(B), t + 3.8 + u * 3.5, { gain: lr(.05, 1) * (1 - u * .7), pan: pn + rnd(-.5, .5), rate: rnd(.8, 1.2) }); } }); } },
+    { n: 'Ritirata', d: 'Il fruscio dell\'acqua che torna indietro', lv: 0.479,
+      b: (io, sh) => io.on(sh.wave, t => io.swell(t + 3.6, { noise: 'white', type: 'highpass', f0: 3000, f1: 5000, a: 1, h: 1, r: 2.5, peak: rnd(.6, 1), pan: rnd(-.4, .4) })) },
+    { n: 'Spruzzi', d: 'Gocce sollevate dall\'onda', lv: 1.084,
+      b: (io, sh) => { const B = io.pool('drop'); io.on(sh.wave, t => { for (let k = 0; k < 50; k++) io.hit(pick(B), t + 2.7 + rnd(0, 1.5), { gain: lr(.05, 1), pan: rnd(-.8, .8), rate: rnd(.9, 1.4) }); }); } },
+    { n: 'Schiuma', d: 'Le bollicine che frizzano sulla sabbia', lv: 0.061,
+      b: io => io.loop('fine', { rate: 300, gain: [.05, 1], gm: [.6, .1] }) },
+  ],
+  presets: {
+    'Spiaggia': P(0.67, 0.82, 0.87, 0.47, 0.77, 0.32, 0.67, 0.77, 0.57, 0.57),
+    'Scogliera': P(0.76, 0.86, 0.81, 0.51, 0.84, 0.41, 0, 0.51, 0.71, 0.36),
+    'Ciottoli': P(0.6, 0.75, 0.8, 0.4, 0.6, 0, 0.95, 0.9, 0.45, 0.7),
+    'Mare lontano': P(0.93, 0.88, 0.73, 0.53, 0.48, 0.38, 0, 0.38, 0, 0.33),
+  },
+  def: 'Spiaggia',
+},
+{
+  id: 'ruscello', name: 'Ruscello', cat: 'Natura', tint: ['#0f3a2a', '#143a1c'], gain: 2.24,
+  desc: 'Acqua corrente tra le pietre: bolle, gorgoglii, gocce e foglie.',
+  channels: [
+    { n: 'Cascata lontana', d: 'Rombo d\'acqua a distanza', lv: 0.479,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 260, .7]], gm: [.2, .1] }) },
+    { n: 'Bolle grandi', d: 'Bolle gravi, poche', lv: 0.437,
+      b: io => { const B = io.pool('bubL'); io.events({ rate: 7, cluster: .5, fire: t => io.hit(pick(B), t, { gain: lr(.15, 1), pan: rnd(-.7, .7), rate: rnd(.9, 1.1) }) }); } },
+    { n: 'Gorgoglio', d: 'Bolle medio-gravi, a ondate', lv: 0.359,
+      b: io => { const B = io.pool('bubM'); io.events({ rate: 30, cluster: .7, speed: .6, fire: t => io.hit(pick(B), t, { gain: lr(.1, 1), pan: rnd(-.8, .8), rate: rnd(.9, 1.1) }) }); } },
+    { n: 'Scorrere', d: 'Il flusso continuo', lv: 0.407,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 700, .5]], gm: [.35, .3] }) },
+    { n: 'Bolle medie', d: 'Il chiacchiericcio dell\'acqua', lv: 0.427,
+      b: io => { const B = io.pool('bubH'); io.events({ rate: 40, cluster: .6, speed: .4, fire: t => io.hit(pick(B), t, { gain: lr(.08, 1), pan: rnd(-1, 1), rate: rnd(.9, 1.1) }) }); } },
+    { n: 'Bolle piccole', d: 'Bollicine acute e fitte', lv: 0.114,
+      b: io => io.loop('bubS', { rate: 120, gain: [.05, 1], cluster: .4 }) },
+    { n: 'Gocce', d: 'Gocce che cadono da un sasso', lv: 0.861,
+      b: io => { const B = io.pool('plink'); io.events({ rate: 3, cluster: .5, fire: t => io.hit(pick(B), t, { gain: lr(.2, 1), pan: rnd(-.7, .7), rate: rnd(.9, 1.15) }) }); } },
+    { n: 'Spruzzi', d: 'Acqua che sbatte', lv: 0.214,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 3800, 1]], gm: [.7, 2.5] }) },
+    { n: 'Foglie', d: 'Fruscio di foglie nella brezza', lv: 0.066,
+      b: io => io.loop('leaf', { seconds: 16, rate: 220, gain: [.05, 1], cluster: .9, gm: [.6, .1] }) },
+    { n: 'Fruscio', d: 'Aria e riflessi acuti', lv: 0.087,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 7000, .7]], gm: [.25, .1] }) },
+  ],
+  presets: {
+    'Ruscello': P(0.54, 0.64, 0.79, 0.74, 0.84, 0.74, 0.49, 0.49, 0.44, 0.39),
+    'Torrente': P(0.73, 0.68, 0.78, 0.83, 0.78, 0.68, 0.28, 0.63, 0, 0.43),
+    'Fontana': P(0, 0.52, 0.67, 0.62, 0.82, 0.87, 0.82, 0.67, 0, 0.42),
+    'Bosco col fiume': P(0.6, 0.6, 0.75, 0.75, 0.8, 0.7, 0.55, 0.5, 0.95, 0.5),
+  },
+  def: 'Ruscello',
+},
+{
+  id: 'vento', name: 'Vento', cat: 'Natura', tint: ['#24303a', '#2e2a40'], gain: 2.14,
+  desc: 'Raffiche, fischi tra le fessure, foglie e rami.',
+  channels: [
+    { n: 'Ululato', d: 'Il vento grave e profondo', lv: 1.274,
+      b: io => io.cont({ noise: 'brown', f: [['bandpass', 140, 1.2]], gm: [.7, .07], fm: [40, .05] }) },
+    { n: 'Vento', d: 'Il corpo del vento', lv: 0.407,
+      b: io => io.cont({ noise: 'pink', f: [['lowpass', 450, .7]], gm: [.7, .06] }) },
+    { n: 'Rami', d: 'Rami che battono, ogni tanto', lv: 1.479,
+      b: io => { const B = io.pool('knock'); io.events({ rate: .25, cluster: .8, fire: t => { const pn = rnd(-.8, .8); io.hit(pick(B), t, { gain: rnd(.3, 1), pan: pn }); if (Math.random() < .5) io.hit(pick(B), t + rnd(.15, .4), { gain: rnd(.2, .6), pan: pn }); } }); } },
+    { n: 'Fischio basso', d: 'Il vento in una fessura', lv: 4.217,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 420, 30]], gm: [.95, .1], fm: [90, .12] }) },
+    { n: 'Raffiche', d: 'Folate che vanno e vengono', lv: 0.589,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 900, .8]], gm: [.9, .1] }) },
+    { n: 'Fischio alto', d: 'Fischio tra le imposte', lv: 2.63,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 1150, 35]], gm: [.95, .13], fm: [220, .15] }) },
+    { n: 'Foglie', d: 'Foglie scosse', lv: 0.098,
+      b: io => io.loop('leaf', { seconds: 16, rate: 250, gain: [.05, 1], cluster: .9, gm: [.9, .12] }) },
+    { n: 'Fischio acuto', d: 'Fischio sottile', lv: 1.349,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 2500, 45]], gm: [.95, .17], fm: [400, .18] }) },
+    { n: 'Sibilo', d: 'Il sibilo dell\'aria', lv: 0.214,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 3500, 1.5]], gm: [.7, .1] }) },
+    { n: 'Aria', d: 'Fruscio acuto', lv: 0.095,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 8000, .7]], gm: [.5, .1] }) },
+  ],
+  presets: {
+    'Vento': P(0.72, 0.87, 0.42, 0.42, 0.82, 0.32, 0.57, 0, 0.57, 0.42),
+    'Bufera': P(0.72, 0.77, 0.47, 0.52, 0.77, 0.47, 0.47, 0.32, 0.52, 0.32),
+    'Fessura alla finestra': P(0.7, 0.65, 0, 0.95, 0.6, 0.9, 0, 0.7, 0.55, 0.4),
+    'Bosco ventoso': P(0.54, 0.69, 0.64, 0, 0.74, 0, 0.89, 0, 0.49, 0.44),
+  },
+  def: 'Vento',
+},
+{
+  id: 'aereo', name: 'Cabina d\'aereo', cat: 'Rumori sintetici', tint: ['#1e2a3a', '#2c3440'], gain: 1.06,
+  desc: 'Il rombo uniforme di un volo lungo: ottimo per concentrarsi o dormire.',
+  channels: [
+    { n: 'Rombo', d: 'Il rumore grave della fusoliera', lv: 0.912,
+      b: io => io.cont({ noise: 'brown', f: [['lowpass', 70, .7]], gm: [.08, .05] }) },
+    { n: 'Motori', d: 'Due motori quasi all\'unisono (battimento lento)', lv: 0.065,
+      b: io => { const g = io.gain(1), lp = io.bq('lowpass', 220, .7); for (const f of [58, 58.35]) io.osc('sawtooth', f).connect(lp); lp.connect(g).connect(io.out); io.mod(g.gain, .15, .1); } },
+    { n: 'Ronzio', d: 'Vibrazioni tonali della struttura', lv: 0.027,
+      b: io => { const g = io.gain(1); for (const [f, a] of [[116.7, 1], [117.3, 1], [175.2, .5]]) io.osc('sine', f).connect(io.gain(a)).connect(g); g.connect(io.out); io.mod(g.gain, .2, .08); } },
+    { n: 'Corpo', d: 'Rumore medio-grave', lv: 0.631,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 220, .7]], gm: [.05, .05] }) },
+    { n: 'Cabina', d: 'Rumore medio', lv: 0.479,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 600, .7]], gm: [.05, .05] }) },
+    { n: 'Flusso', d: 'Aria che scorre sulla fusoliera', lv: 0.38,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 1400, .7]], gm: [.08, .06] }) },
+    { n: 'Ventilazione', d: 'Le bocchette dell\'aria', lv: 0.234,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 3000, .8]] }) },
+    { n: 'Turbina', d: 'Il fischio sottile delle turbine', lv: 0.007,
+      b: io => { const g = io.gain(1); for (const f of [3150, 3163]) io.osc('sine', f).connect(g); g.connect(io.out); io.mod(g.gain, .3, .05); } },
+    { n: 'Sibilo', d: 'Fruscio acuto', lv: 0.143,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 6000, 1]] }) },
+    { n: 'Aria', d: 'Le frequenze più alte', lv: 0.072,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 10000, .7]] }) },
+  ],
+  presets: {
+    'In volo': P(0.94, 0.79, 0.64, 0.89, 0.84, 0.74, 0.64, 0.34, 0.54, 0.39),
+    'Dietro le ali': P(0.95, 0.9, 0.7, 0.9, 0.8, 0.65, 0.5, 0.45, 0.45, 0.3),
+    'Solo il rombo': P(0.95, 0.7, 0.4, 0.9, 0.7, 0.45, 0, 0, 0, 0),
+  },
+  def: 'In volo',
+},
+];
+
+/* --- suoni aggiunti l'8 ottobre 2026: onde cerebrali, concentrazione, macchine --- */
+const PM = (m, ...a) => Object.assign(a, { m });           // preset che imposta anche la modalità
+const setP = (param, v, ctx, instant) => instant ? (param.value = v) : param.setTargetAtTime(v, ctx.currentTime, .4);
+const BEAT_OPTS = [
+  { n: 'Delta 2 Hz', v: 2, d: 'associato al sonno profondo' },
+  { n: 'Theta 6 Hz', v: 6, d: 'associato al rilassamento profondo' },
+  { n: 'Alfa 10 Hz', v: 10, d: 'associato alla calma vigile' },
+  { n: 'Beta 16 Hz', v: 16, d: 'associato alla concentrazione attiva' },
+  { n: 'Gamma 40 Hz', v: 40, d: 'associato all\'attenzione' },
+];
+// onda a impulsi morbidi (quadra con pochi armonici smussati) per i toni isocroni
+function pulseWave(ctx) {
+  const N = 12, re = new Float32Array(N), im = new Float32Array(N);
+  for (let k = 1; k < N; k += 2) { const x = Math.PI * k / N; im[k] = 4 / (Math.PI * k) * Math.sin(x) / x; }
+  return ctx.createPeriodicWave(re, im);
+}
+// campana tibetana: parziali inarmonici, ognuno fatto di due sinusoidi quasi uguali (battimento lento)
+const BOWL = [[1, 1, 5], [2.71, .5, 2.6], [5.15, .3, 1.4], [8.17, .16, .8], [11.9, .08, .5]];   // rapporto, ampiezza, smorzamento (s)
+function bowlStrike(io, f, t, g) {
+  const ctx = io.ctx, p = ctx.createStereoPanner(), nodes = [p];
+  p.pan.value = rnd(-.6, .6); p.connect(io.out);
+  let longest = null, end = 0;
+  for (const [r, a, tau0] of BOWL) {
+    const fr = f * r; if (fr > 14000) continue;
+    const tau = tau0 * rnd(.8, 1.2), e = ctx.createGain();
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(a * g * .5, t + .004); e.gain.setTargetAtTime(0, t + .004, tau);
+    e.connect(p); nodes.push(e);
+    for (const s of [-1, 1]) {
+      const o = ctx.createOscillator(); o.frequency.value = fr * (1 + s * rnd(.0003, .0012));
+      o.connect(e); o.start(t); o.stop(t + tau * 6); nodes.push(o);
+      if (t + tau * 6 > end) { end = t + tau * 6; longest = o; }
+    }
+  }
+  if (longest) longest.onended = () => nodes.forEach(n => n.disconnect());
+}
+const toneSum = (io, list) => { const g = io.gain(1); for (const [f, a] of list) io.osc('sine', f).connect(io.gain(a)).connect(g); g.connect(io.out); return g; };
+
+const SOUNDS_BRAIN = [
+{
+  id: 'binaurale', name: 'Battimenti binaurali', cat: 'Onde cerebrali', phones: true, tint: ['#1a1f4a', '#3a1a4a'], gain: 2.09,
+  desc: 'Un tono leggermente diverso per orecchio: il cervello sente un battimento lento. Solo con le cuffie.',
+  setup: () => ({ pairs: [] }),
+  modes: { label: 'Battimento', opts: BEAT_OPTS, def: 3,
+    apply: (sh, v, ctx, ins) => sh.pairs.forEach(p => { setP(p.l.frequency, p.f - v / 2, ctx, ins); setP(p.r.frequency, p.f + v / 2, ctx, ins); }) },
+  channels: [
+    ...[['La2', 110], ['Do#3', 138.59], ['Mi3', 164.81], ['La3', 220], ['Do#4', 277.18], ['Mi4', 329.63], ['La4', 440], ['Do#5', 554.37], ['Mi5', 659.26]].map(([n, f]) => ({
+      n, d: `Tono di ${Math.round(f)} Hz: a sinistra un po' più basso, a destra un po' più alto`, lv: 1, tg: -27,
+      b: (io, sh) => {
+        const m = io.ctx.createChannelMerger(2), l = io.osc('sine', f), r = io.osc('sine', f);
+        l.connect(m, 0, 0); r.connect(m, 0, 1);
+        const g = io.gain(1); m.connect(g).connect(io.out); io.mod(g.gain, .3, rnd(.03, .07));
+        sh.pairs.push({ l, r, f });
+      } })),
+    { n: 'Fondo rosa', d: 'Rumore rosa morbido sotto i toni, copre i rumori della stanza', lv: 1, tg: -26,
+      b: io => io.cont({ noise: 'pink', f: [['lowpass', 2500, .7]] }) },
+  ],
+  presets: {
+    'Concentrazione': PM(3, 0.81, 0, 0.71, 0.86, 0, 0.71, 0.61, 0, 0.46, 0.56),
+    'Calma vigile': PM(2, 0.9, 0.65, 0.75, 0.85, 0.55, 0.65, 0.45, 0, 0, 0.55),
+    'Rilassamento': PM(1, 0.92, 0.72, 0.77, 0.72, 0.52, 0.42, 0, 0, 0, 0.47),
+    'Sonno': PM(0, 0.95, 0.7, 0.7, 0.6, 0, 0, 0, 0, 0, 0.55),
+    'Gamma': PM(4, 0.68, 0, 0.73, 0.88, 0.68, 0.83, 0.73, 0.58, 0.53, 0.58),
+  },
+  def: 'Concentrazione',
+},
+{
+  id: 'isocroni', name: 'Toni isocroni', cat: 'Onde cerebrali', tint: ['#2a1a40', '#1a2a4a'], gain: 2.79,
+  desc: 'Toni che pulsano a ritmo regolare. Come i binaurali, ma funzionano anche senza cuffie.',
+  setup: io => { const lfo = io.osc('sine', 16); lfo.setPeriodicWave(pulseWave(io.ctx)); const lg = io.gain(.5); lfo.connect(lg); return { lfo, lg }; },
+  modes: { label: 'Frequenza degli impulsi', opts: BEAT_OPTS, def: 3, apply: (sh, v, ctx, ins) => setP(sh.lfo.frequency, v, ctx, ins) },
+  channels: [
+    ...[['Re3', 146.83], ['La3', 220], ['Re4', 293.66], ['Fa#4', 369.99], ['La4', 440], ['Re5', 587.33], ['Fa#5', 739.99], ['La5', 880], ['Re6', 1174.66]].map(([n, f]) => ({
+      n, d: `Tono di ${Math.round(f)} Hz che pulsa`, lv: 1, tg: -29,
+      b: (io, sh) => { const am = io.gain(.5); sh.lg.connect(am.gain); io.osc('sine', f).connect(am).connect(io.out); } })),
+    { n: 'Rumore pulsato', d: 'Rumore rosa che pulsa allo stesso ritmo', lv: 1, tg: -28,
+      b: (io, sh) => { const am = io.gain(.5); sh.lg.connect(am.gain); io.noise('pink').connect(io.bq('bandpass', 1000, .5)).connect(am).connect(io.out); } },
+  ],
+  presets: {
+    'Concentrazione': PM(3, 0.92, 0.82, 0.72, 0, 0.72, 0.62, 0, 0, 0, 0.67),
+    'Calma vigile': PM(2, 0.94, 0.79, 0.69, 0.59, 0, 0, 0, 0, 0, 0.59),
+    'Rilassamento': PM(1, 0.95, 0.75, 0.55, 0, 0, 0, 0, 0, 0, 0.65),
+    'Gamma': PM(4, 0.76, 0.81, 0.86, 0.76, 0.81, 0.71, 0.61, 0, 0, 0.66),
+  },
+  def: 'Concentrazione',
+},
+{
+  id: 'gamma40', name: '40 Hertz', cat: 'Onde cerebrali', tint: ['#3a1030', '#102a4a'], gain: 1.64,
+  desc: 'Rumori e toni che vibrano 40 volte al secondo (ritmo gamma). Funziona anche senza cuffie.',
+  setup: io => { const lfo = io.osc('sine', 40), lg = io.gain(.35); lfo.connect(lg); return { lg, ams: [] }; },
+  modes: { label: 'Profondità della modulazione', opts: [{ n: 'Leggera', v: .4 }, { n: 'Media', v: .7 }, { n: 'Piena', v: 1 }], def: 1,
+    apply: (sh, v, ctx, ins) => { setP(sh.lg.gain, v / 2, ctx, ins); sh.ams.forEach(a => setP(a.gain, 1 - v / 2, ctx, ins)); } },
+  channels: [['Tono 110 Hz', 110, 1], ['125 Hz', 125], ['Tono 220 Hz', 220, 1], ['250 Hz', 250], ['Tono 440 Hz', 440, 1], ['500 Hz', 500], ['1 kHz', 1000], ['2 kHz', 2000], ['4 kHz', 4000], ['8 kHz', 8000]].map(([n, f, tone]) => ({
+    n, d: tone ? `Tono puro di ${f} Hz, modulato a 40 Hz` : `Banda di rumore rosa attorno a ${n}, modulata a 40 Hz`, lv: 1, tg: -27,
+    b: (io, sh) => {
+      const am = io.gain(.65); sh.lg.connect(am.gain); sh.ams.push(am);
+      (tone ? io.osc('sine', f) : io.noise('pink').connect(io.bq('bandpass', f, 1.414))).connect(am).connect(io.out);
+    } })),
+  presets: {
+    'Morbido': PM(1, 0.72, 0.92, 0.67, 0.92, 0.62, 0.87, 0.77, 0.67, 0.52, 0.42),
+    'Solo rumore': PM(1, 0, 0.9, 0, 0.9, 0, 0.9, 0.85, 0.75, 0.6, 0.45),
+    'Solo toni': PM(1, 0.94, 0, 0.94, 0, 0.84, 0, 0, 0, 0, 0),
+    'Intenso': PM(2, 0.75, 0.9, 0.7, 0.95, 0.65, 0.9, 0.85, 0.75, 0.6, 0.5),
+  },
+  def: 'Morbido',
+},
+{
+  id: 'bordone', name: 'Bordone', cat: 'Per concentrarsi', tint: ['#2a1a10', '#10283a'], gain: 2.26,
+  desc: 'Un accordo lungo e immobile che cambia colore piano piano. Niente melodia, niente distrazioni.',
+  setup: () => ({ v: [] }),
+  modes: { label: 'Tonalità', opts: [{ n: 'Do', v: .8909 }, { n: 'Re', v: 1 }, { n: 'Mi', v: 1.1225 }, { n: 'Fa', v: 1.1892 }, { n: 'Sol', v: .6674 }, { n: 'La', v: .7492 }], def: 1,
+    apply: (sh, v, ctx, ins) => sh.v.forEach(x => { x.o.forEach((o, k) => setP(o.frequency, x.f * v * (k ? 1.0017 : .9983), ctx, ins)); setP(x.lp.frequency, x.f * v * 2.5, ctx, ins); }) },
+  channels: [['Basso', .5], ['Quinta bassa', .75], ['Tonica', 1], ['Seconda', 1.1225], ['Quinta', 1.4983], ['Ottava', 2], ['Nona', 2.2449], ['Quinta alta', 2.9966], ['Doppia ottava', 4], ['Nona alta', 4.4898]].map(([n, r], i) => {
+    const f = 146.83 * r;
+    return { n, d: `Una voce dell'accordo (in Re: ${Math.round(f)} Hz)`, lv: 1, tg: -27,
+      b: (io, sh) => {
+        const lp = io.bq('lowpass', f * 2.5, .5), o = [io.osc('sawtooth', f * .9983), io.osc('sawtooth', f * 1.0017)];
+        o.forEach(x => x.connect(lp));
+        const g = io.gain(1), p = io.ctx.createStereoPanner(); p.pan.value = (i % 2 ? 1 : -1) * rnd(.2, .6);
+        lp.connect(g).connect(p).connect(io.out);
+        io.mod(lp.frequency, f * 1.5, rnd(.02, .05)); io.mod(g.gain, .45, rnd(.02, .06));
+        sh.v.push({ o, lp, f });
+      } };
+  }),
+  presets: {
+    'Caldo': PM(1, 0.91, 0.81, 0.86, 0, 0.76, 0.66, 0, 0.51, 0, 0),
+    'Luminoso': PM(2, 0.77, 0.67, 0.82, 0.77, 0.87, 0.82, 0.77, 0.72, 0.62, 0.57),
+    'Profondo': PM(4, 0.95, 0.85, 0.75, 0, 0.6, 0.45, 0, 0, 0, 0),
+    'Sospeso': PM(0, 0.8, 0, 0.85, 0.85, 0.75, 0, 0.8, 0.65, 0, 0.55),
+  },
+  def: 'Caldo',
+},
+{
+  id: 'campane', name: 'Campane tibetane', cat: 'Per concentrarsi', tint: ['#3a2a0a', '#2a1a2a'], gain: 2.6,
+  desc: 'Ciotole che risuonano a lungo, colpite di rado, con un canto continuo sotto.',
+  channels: [['Sol2', 98], ['Do3', 130.81], ['Re3', 146.83], ['Sol3', 196], ['La3', 220], ['Do4', 261.63], ['Re4', 293.66], ['Sol4', 392], ['La4', 440], ['Do5', 523.25]].map(([n, f]) => ({
+    n: 'Ciotola ' + n, d: `Ciotola di ${Math.round(f)} Hz: un colpo ogni 15 secondi circa e un canto leggero`, lv: 1, tg: -28,
+    b: io => {
+      io.events({ rate: 1 / 15, cluster: .3, first: () => rnd(0, 10), fire: t => bowlStrike(io, f, t, rnd(.5, 1)) });
+      const g = io.gain(.12); for (const s of [-1, 1]) io.osc('sine', f * (1 + s * .0008)).connect(g);
+      g.connect(io.out); io.mod(g.gain, .11, rnd(.03, .07));
+    } })),
+  presets: {
+    'Tempio': P(0.9, 0.8, 0.75, 0.7, 0.65, 0.7, 0.6, 0.55, 0.5, 0.45),
+    'Poche ciotole': P(0.95, 0, 0.85, 0, 0, 0.8, 0, 0.65, 0, 0),
+    'Acute': P(0, 0, 0, 0.65, 0.8, 0.8, 0.85, 0.8, 0.75, 0.7),
+    'Gravi': P(0.91, 0.86, 0.81, 0.71, 0.61, 0, 0, 0, 0, 0),
+  },
+  def: 'Tempio',
+},
+{
+  id: 'astronave', name: 'Astronave', cat: 'Per concentrarsi', tint: ['#0a1a2a', '#1a0a3a'], gain: 1.43,
+  desc: 'Il ronzio di una nave spaziale in crociera: motori, condotti, strumenti di bordo.',
+  channels: [
+    { n: 'Reattore', d: 'Il rombo profondo dei motori', lv: 1, tg: -23,
+      b: io => { io.cont({ noise: 'brown', f: [['lowpass', 70, .7]], gm: [.15, .05] }); toneSum(io, [[41, .3], [41.3, .3]]); } },
+    { n: 'Ronzio', d: 'I generatori di bordo', lv: 1, tg: -28,
+      b: io => { const lp = io.bq('lowpass', 240, .7), g = io.gain(1); for (const f of [55, 55.2, 110.3]) io.osc('sawtooth', f).connect(lp); lp.connect(g).connect(io.out); io.mod(g.gain, .25, .04); } },
+    { n: 'Pulsazione', d: 'Una pulsazione lenta, come un respiro', lv: 1, tg: -29,
+      b: io => { const g = io.gain(.5), lg = io.gain(.5); io.osc('sine', .12).connect(lg).connect(g.gain); io.osc('sine', 82.4).connect(g).connect(io.out); } },
+    { n: 'Ventilazione', d: 'Il ricircolo dell\'aria', lv: 1, tg: -25,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 400, .8]], gm: [.1, .05] }) },
+    { n: 'Condotti', d: 'Risonanze nei condotti', lv: 1, tg: -28,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 900, 4]], gm: [.5, .06], fm: [250, .04] }) },
+    { n: 'Risonanza', d: 'Un accordo lontano nella struttura', lv: 1, tg: -31,
+      b: io => { const g = toneSum(io, [[220, 1], [330.4, .7], [440.6, .4]]); io.mod(g.gain, .8, .03); } },
+    { n: 'Strumenti', d: 'Bip dei computer di bordo, ogni tanto', lv: 1, tg: -32,
+      b: io => io.events({ rate: .2, cluster: .5, fire: t => { const n = 1 + (Math.random() * 3 | 0); for (let k = 0; k < n; k++) io.blip(t + k * .13, pick([880, 1046.5, 1174.7, 1318.5, 1568, 1760]), .07, rnd(.3, .7)); } }) },
+    { n: 'Elettronica', d: 'Ticchettii e scariche minute', lv: 1, tg: -33,
+      b: io => io.loop('fine', { rate: 40, gain: [.05, 1], cluster: .8 }) },
+    { n: 'Sibilo', d: 'Il fruscio dei sistemi', lv: 1, tg: -31,
+      b: io => io.cont({ noise: 'white', f: [['bandpass', 5000, 1]], gm: [.2, .05] }) },
+    { n: 'Aria', d: 'Le frequenze più acute', lv: 1, tg: -34,
+      b: io => io.cont({ noise: 'white', f: [['highpass', 9000, .7]] }) },
+  ],
+  presets: {
+    'In crociera': P(0.93, 0.73, 0.58, 0.88, 0.63, 0.48, 0.48, 0.48, 0.53, 0.38),
+    'Sala macchine': P(0.95, 0.85, 0.65, 0.7, 0.7, 0, 0, 0.6, 0.5, 0.35),
+    'Ponte di comando': P(0.87, 0.72, 0.62, 0.92, 0.62, 0.82, 0.92, 0.72, 0.62, 0.52),
+    'Silenziosa': P(0.95, 0.55, 0.75, 0.75, 0.45, 0.7, 0, 0, 0.45, 0),
+  },
+  def: 'In crociera',
+},
+];
+
+const SOUNDS_MACHINES = [
+{
+  id: 'ventilatore', name: 'Ventilatore', cat: 'Rumori sintetici', tint: ['#1a2a2a', '#2a2a3a'], gain: 1.5,
+  desc: 'Un ventilatore acceso nella stanza: soffio regolare, pale e motore.',
+  setup: io => { const lfo = io.osc('sine', 13), lg = io.gain(.25); lfo.connect(lg); return { lfo, lg }; },
+  modes: { label: 'Velocità', opts: [{ n: '1', v: 9 }, { n: '2', v: 13 }, { n: '3', v: 18 }], def: 1, apply: (sh, v, ctx, ins) => setP(sh.lfo.frequency, v, ctx, ins) },
+  channels: [
+    { n: 'Rombo', d: 'Il fondo grave', lv: 1, tg: -24, b: io => io.cont({ noise: 'brown', f: [['lowpass', 120, .7]] }) },
+    { n: 'Motore', d: 'Il ronzio del motore elettrico', lv: 1, tg: -31, b: io => toneSum(io, [[100, 1], [200, .4], [300, .15]]) },
+    { n: 'Pale', d: 'Il battito delle pale nell\'aria', lv: 1, tg: -25,
+      b: (io, sh) => { const am = io.gain(.75); sh.lg.connect(am.gain); io.noise('pink').connect(io.bq('lowpass', 700, .7)).connect(am).connect(io.out); } },
+    { n: 'Flusso', d: 'Il getto d\'aria', lv: 1, tg: -25, b: io => io.cont({ noise: 'pink', f: [['bandpass', 450, .7]] }) },
+    { n: 'Soffio', d: 'Il soffio medio', lv: 1, tg: -26, b: io => io.cont({ noise: 'pink', f: [['bandpass', 1100, .8]], gm: [.1, .1] }) },
+    { n: 'Ronzio elettrico', d: 'Il ronzio della corrente', lv: 1, tg: -34,
+      b: io => { io.osc('sawtooth', 100).connect(io.bq('bandpass', 1200, 3)).connect(io.out); } },
+    { n: 'Fruscio', d: 'Il fruscio dell\'aria', lv: 1, tg: -28, b: io => io.cont({ noise: 'white', f: [['bandpass', 2500, .9]] }) },
+    { n: 'Griglia', d: 'La griglia che vibra appena', lv: 1, tg: -34, b: io => io.loop('tick', { rate: 25, gain: [.05, 1], cluster: .9 }) },
+    { n: 'Sibilo', d: 'Fruscio acuto', lv: 1, tg: -31, b: io => io.cont({ noise: 'white', f: [['bandpass', 5000, 1]] }) },
+    { n: 'Aria', d: 'Le frequenze più alte', lv: 1, tg: -34, b: io => io.cont({ noise: 'white', f: [['highpass', 9000, .7]] }) },
+  ],
+  presets: {
+    'Da tavolo': PM(1, 0.74, 0.59, 0.94, 0.89, 0.79, 0.44, 0.64, 0.44, 0.54, 0.44),
+    'A soffitto': PM(0, 0.85, 0.4, 0.95, 0.8, 0.6, 0, 0.45, 0, 0.35, 0.3),
+    'Potente': PM(2, 0.86, 0.61, 0.91, 0.86, 0.81, 0.41, 0.71, 0.46, 0.61, 0.46),
+    'Solo aria': PM(1, 0.75, 0, 0, 0.95, 0.9, 0, 0.75, 0, 0.6, 0.45),
+  },
+  def: 'Da tavolo',
+},
+{
+  id: 'datacenter', name: 'Data center', cat: 'Rumori sintetici', tint: ['#0a2a2a', '#1a1a3a'], gain: 1.19,
+  desc: 'Una sala server: ventole, condizionatori, ronzio elettrico e dischi.',
+  channels: [
+    { n: 'Rack', d: 'Il rombo grave degli armadi', lv: 1, tg: -24, b: io => io.cont({ noise: 'brown', f: [['lowpass', 100, .7]], gm: [.08, .05] }) },
+    { n: 'Rete 50 Hz', d: 'Il ronzio della corrente elettrica', lv: 1, tg: -32, b: io => toneSum(io, [[50, .6], [100, 1], [150, .5], [200, .3]]) },
+    { n: 'Ventole grandi', d: 'Ventole lente e grandi', lv: 1, tg: -25,
+      b: io => { io.cont({ noise: 'pink', f: [['bandpass', 300, 1]] }); toneSum(io, [[241, .04], [243.5, .04]]); } },
+    { n: 'Ventole', d: 'Il soffio delle ventole', lv: 1, tg: -25, b: io => io.cont({ noise: 'pink', f: [['bandpass', 800, .8]] }) },
+    { n: 'Condizionatore', d: 'Il raffreddamento della sala', lv: 1, tg: -26, b: io => io.cont({ noise: 'pink', f: [['bandpass', 1500, .7]], gm: [.15, .03] }) },
+    { n: 'Ventole piccole', d: 'Il fischio sottile delle ventole dei server', lv: 1, tg: -35,
+      b: io => { const g = toneSum(io, [[1830, 1], [1847, 1], [2410, .6], [2433, .6]]); io.mod(g.gain, .3, .05); } },
+    { n: 'Dischi', d: 'I dischi che lavorano', lv: 1, tg: -33,
+      b: io => { const B = io.pool('tick'); io.events({ rate: 3, cluster: .9, speed: .1, fire: t => { const n = 2 + (Math.random() * 4 | 0); for (let k = 0; k < n; k++) io.hit(pick(B), t + rnd(0, .06), { gain: lr(.2, 1), pan: rnd(-.6, .6), rate: rnd(.5, .7) }); } }); } },
+    { n: 'Flusso', d: 'L\'aria che esce dalle griglie', lv: 1, tg: -28, b: io => io.cont({ noise: 'white', f: [['bandpass', 3200, .9]] }) },
+    { n: 'Sibilo', d: 'Fruscio acuto', lv: 1, tg: -31, b: io => io.cont({ noise: 'white', f: [['bandpass', 6500, 1]] }) },
+    { n: 'Aria', d: 'Le frequenze più alte', lv: 1, tg: -34, b: io => io.cont({ noise: 'white', f: [['highpass', 10500, .7]] }) },
+  ],
+  presets: {
+    'Sala server': P(0.93, 0.58, 0.93, 0.88, 0.83, 0.58, 0.63, 0.68, 0.58, 0.48),
+    'Corridoio': P(0.95, 0.45, 0.95, 0.75, 0.6, 0, 0, 0.5, 0.4, 0),
+    'Vicino al rack': P(0.9, 0.7, 0.9, 0.95, 0.7, 0.75, 0.8, 0.8, 0.7, 0.6),
+  },
+  def: 'Sala server',
+},
+{
+  id: 'treno', name: 'Treno', cat: 'Rumori sintetici', tint: ['#2a1a1a', '#1a2a3a'], gain: 1.41,
+  desc: 'Un viaggio in treno: il ritmo dei binari, il rombo della carrozza, il vento.',
+  channels: [
+    { n: 'Rombo', d: 'Il rombo grave del treno', lv: 1, tg: -24, b: io => io.cont({ noise: 'brown', f: [['lowpass', 90, .7]], gm: [.3, .15] }) },
+    { n: 'Binari', d: 'Il ta-dum delle ruote sulle giunture', lv: 1, tg: -27,
+      b: io => { const K = io.pool('knock'); io.events({ interval: () => 1.25 * rnd(.985, 1.015), first: () => rnd(.2, 1), fire: t => [0, .11, .5, .61].forEach((d, k) => io.hit(pick(K), t + d, { gain: [1, .85, .7, .6][k] * rnd(.7, 1), pan: rnd(-.15, .15), rate: rnd(.6, .75) })) }); } },
+    { n: 'Carrozza', d: 'Le pareti della carrozza', lv: 1, tg: -25, b: io => io.cont({ noise: 'pink', f: [['bandpass', 250, 1]], gm: [.3, .2] }) },
+    { n: 'Vibrazioni', d: 'Il pavimento che vibra', lv: 1, tg: -31, b: io => { const g = toneSum(io, [[47, 1], [49.5, .8]]); io.mod(g.gain, .5, .15); } },
+    { n: 'Ruote', d: 'Il rotolare delle ruote', lv: 1, tg: -26, b: io => io.cont({ noise: 'pink', f: [['bandpass', 600, 1.2]], gm: [.4, .6] }) },
+    { n: 'Vento', d: 'L\'aria contro i finestrini', lv: 1, tg: -27, b: io => io.cont({ noise: 'pink', f: [['bandpass', 1100, .7]], gm: [.5, .08] }) },
+    { n: 'Scricchiolii', d: 'La carrozza che scricchiola', lv: 1, tg: -33,
+      b: io => { const C = io.pool('crack'), Pp = io.pool('pop'); io.events({ rate: .5, cluster: .8, fire: t => io.hit(pick(Math.random() < .7 ? C : Pp), t, { gain: lr(.2, 1), pan: rnd(-.8, .8), rate: rnd(.5, .8) }) }); } },
+    { n: 'Stridio', d: 'Le ruote che stridono in curva', lv: 1, tg: -36, b: io => io.cont({ noise: 'white', f: [['bandpass', 3200, 40]], gm: [.95, .07], fm: [150, .1] }) },
+    { n: 'Sibilo', d: 'Fruscio acuto', lv: 1, tg: -31, b: io => io.cont({ noise: 'white', f: [['bandpass', 5000, 1]] }) },
+    { n: 'Aria', d: 'Le frequenze più alte', lv: 1, tg: -34, b: io => io.cont({ noise: 'white', f: [['highpass', 8500, .7]] }) },
+  ],
+  presets: {
+    'Notturno': P(0.95, 0.75, 0.9, 0.65, 0.8, 0.65, 0.55, 0, 0.5, 0.4),
+    'Alta velocità': P(0.94, 0.49, 0.79, 0.49, 0.84, 0.84, 0.39, 0.39, 0.64, 0.49),
+    'Vecchia linea': P(0.9, 0.95, 0.85, 0.75, 0.75, 0.55, 0.8, 0.7, 0.45, 0.35),
+  },
+  def: 'Notturno',
+},
+];
+
+/* --- musica: lo-fi e musica generativa (aggiunti l'8 ottobre 2026) --- */
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+// riverbero sintetico: rumore stereo che si smorza e si scurisce col tempo (uno per contesto audio)
+function reverbIR(ctx, secs = 4.5) {
+  const c = cacheOf(ctx); if (c.ir) return c.ir;
+  const sr = ctx.sampleRate, n = Math.round(secs * sr), chans = [];
+  for (let k = 0; k < 2; k++) {
+    const x = new Float32Array(n); let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, a = .35 + .6 * Math.min(1, t / secs);
+      lp += (1 - a) * ((Math.random() * 2 - 1) - lp);
+      x[i] = lp * Math.exp(-t / (secs / 5.5)) * Math.min(1, t / .02);
+    }
+    chans.push(normPeak(x, .5));
+  }
+  return (c.ir = toBuf(ctx, chans));
+}
+// nel setup: il riverbero condiviso; i canali ci mandano il segnale da io.post, il canale "Spazio" lo fa uscire
+function makeSpace(io) {
+  const send = io.gain(1), conv = io.ctx.createConvolver(), ret = io.gain(2);
+  conv.buffer = reverbIR(io.ctx); send.connect(conv).connect(ret);
+  return { send, ret };
+}
+// una nota fatta di parziali sinusoidali, ognuno con attacco e smorzamento propri
+function partialNote(ctx, out, t, parts, pan = 0, wow) {
+  const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); p.connect(out);
+  const nodes = [p], oscs = []; let end = 0, longest = null;
+  for (const { f, a, att = .005, tau, type = 'sine' } of parts) {
+    if (f > 14000 || a <= 0) continue;
+    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + att); g.gain.setTargetAtTime(0, t + att, tau);
+    o.connect(g).connect(p); if (wow) wow.connect(o.detune);
+    const e = t + att + tau * 5; o.start(t); o.stop(e); nodes.push(o, g); oscs.push(o);
+    if (e > end) { end = e; longest = o; }
+  }
+  if (longest) longest.onended = () => {
+    if (wow) oscs.forEach(o => { try { wow.disconnect(o.detune); } catch (e) {} });
+    nodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
+  };
+}
+const pan4 = m => clamp((m - 70) / 32, -.6, .6) + rnd(-.15, .15);       // acuti a destra, gravi a sinistra
+// pianoforte morbido: parziali un po' inarmonici, gli acuti si spengono prima
+function pianoNote(ctx, out, t, m, vel) {
+  const f = mtof(m), tau = 2.4 * Math.pow(262 / f, .45);
+  partialNote(ctx, out, t, [1, .42, .2, .09, .04].map((a, j) => ({ f: f * (j + 1) * Math.sqrt(1 + .0004 * (j + 1) ** 2), a: a * vel * .5, att: .006, tau: tau / (1 + .7 * j) })), pan4(m));
+}
+const bellNote = (ctx, out, t, m, vel) => { const f = mtof(m);
+  partialNote(ctx, out, t, [[1, 1, 2.2], [2.76, .28, .9], [5.4, .1, .35]].map(([r, a, tau]) => ({ f: f * r, a: a * vel * .4, att: .003, tau })), pan4(m)); };
+const kalimbaNote = (ctx, out, t, m, vel) => { const f = mtof(m);
+  partialNote(ctx, out, t, [[1, 1, .7], [5.9, .25, .06], [2, .12, .25]].map(([r, a, tau]) => ({ f: f * r, a: a * vel * .45, att: .002, tau })), pan4(m)); };
+// piano elettrico (sintesi FM): il "tintinnio" iniziale si addolcisce in pochi decimi di secondo
+function rhodesNote(ctx, out, t, m, vel, dur, pan = 0, wow) {
+  const f = mtof(m), c = ctx.createOscillator(), md = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), p = ctx.createStereoPanner();
+  c.frequency.value = f; md.frequency.value = f; p.pan.value = clamp(pan, -1, 1);
+  mg.gain.setValueAtTime(f * 1.4 * vel, t); mg.gain.setTargetAtTime(f * .2, t, .22);
+  md.connect(mg).connect(c.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * .35, t + .006);
+  g.gain.setTargetAtTime(vel * .1, t + .006, 1.4); g.gain.setTargetAtTime(0, t + dur, .18);
+  c.connect(g).connect(p).connect(out);
+  if (wow) { wow.connect(c.detune); wow.connect(md.detune); }
+  const end = t + dur + 1.2; c.start(t); md.start(t); c.stop(end); md.stop(end);
+  c.onended = () => { if (wow) { try { wow.disconnect(c.detune); wow.disconnect(md.detune); } catch (e) {} } [c, md, mg, g, p].forEach(n => { try { n.disconnect(); } catch (e) {} }); };
+}
+// accordo d'archi o tappeto che si gonfia e si spegne piano
+function padSwell(ctx, out, t, m, dur, a, cut = 1100, wow) {
+  const f = mtof(m), lp = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
+  lp.type = 'lowpass'; lp.frequency.value = cut; lp.Q.value = .5; p.pan.value = rnd(-.5, .5);
+  const os = [-7, 7].map(c => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; o.connect(lp); if (wow) wow.connect(o.detune); return o; });
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + dur * .35);
+  g.gain.setValueAtTime(a, t + dur * .6); g.gain.linearRampToValueAtTime(0, t + dur);
+  lp.connect(g).connect(p).connect(out);
+  os.forEach(o => { o.start(t); o.stop(t + dur + .05); });
+  os[0].onended = () => { os.forEach(o => { if (wow) { try { wow.disconnect(o.detune); } catch (e) {} } o.disconnect(); }); [lp, g, p].forEach(n => n.disconnect()); };
+}
+
+/* lo-fi: due giri di accordi jazz (voci in midi, radice del basso) che si alternano ogni 4 battute */
+const LOFI_PROG = [
+  [[53, 57, 60, 64, 67], 41], [[52, 55, 59, 62], 40], [[50, 53, 57, 60, 64], 38], [[48, 52, 55, 59], 36],   // Fa maj9, Mi m7, Re m9, Do maj7
+  [[50, 53, 57, 60, 64], 38], [[53, 59, 64, 69], 43], [[52, 55, 59, 62], 36], [[48, 52, 55, 59], 45],       // Re m9, Sol 13, Do maj9, La m9
+];
+const LOFI_MEL = [67, 69, 72, 74, 76, 79, 81, 84];                     // pentatonica di Do: sta bene su tutti gli accordi
+const SWING = .14;
+const lofiChord = sh => LOFI_PROG[Math.floor(sh.step / 16) % LOFI_PROG.length];
+const lofiBar = sh => 60 / sh.bpm * 4;
+
+/* musica generativa: scale, scala pentatonica per le melodie e giro di accordi (gradi della scala) */
+const GEN_ROOT = 50;                                                    // Re
+const GEN_MODES = [
+  { n: 'Sereno', d: 'scala maggiore', sc: [0, 2, 4, 5, 7, 9, 11], pe: [0, 2, 4, 7, 9], prog: [0, 5, 3, 4] },
+  { n: 'Malinconico', d: 'scala minore', sc: [0, 2, 3, 5, 7, 8, 10], pe: [0, 3, 5, 7, 10], prog: [0, 5, 2, 6] },
+  { n: 'Sognante', d: 'modo lidio', sc: [0, 2, 4, 6, 7, 9, 11], pe: [0, 2, 4, 7, 9], prog: [0, 1, 0, 4] },
+  { n: 'Pensoso', d: 'modo dorico', sc: [0, 2, 3, 5, 7, 9, 10], pe: [0, 2, 3, 7, 9], prog: [0, 3, 0, 6] },
+];
+function genTones(sh, t) {                                              // note dell'accordo in suono all'istante t
+  let ci = 0; for (const h of sh.hist) if (h.t <= t) ci = h.ci;
+  const md = sh.mode, d = md.prog[ci];
+  return [0, 2, 4, 6].map(k => GEN_ROOT + md.sc[(d + k) % 7] + 12 * Math.floor((d + k) / 7));
+}
+function genPick(sh, t, lo, hi) {                                       // una nota "giusta" tra lo e hi
+  const pcs = Math.random() < .55 ? genTones(sh, t).map(m => m % 12) : sh.mode.pe.map(x => (GEN_ROOT + x) % 12);
+  const c = []; for (let m = lo; m <= hi; m++) if (pcs.includes(m % 12)) c.push(m);
+  return pick(c);
+}
+
+const SOUNDS_MUSIC = [
+{
+  id: 'lofi', name: 'Lo-fi da studio', cat: 'Musica per studiare', tint: ['#2a1a2e', '#3a2418'], gain: 2.24,
+  desc: 'Batteria morbida, accordi jazz di piano elettrico, basso caldo e il fruscio di un vinile. Resta sullo sfondo.',
+  setup: io => {
+    const sh = { bpm: 74, step: 0, subs: [] };
+    const wow = io.osc('sine', .55), wg = io.gain(6); wow.connect(wg); sh.wow = wg;      // il nastro che "ondeggia" (centesimi)
+    io.events({ first: () => .1, interval: () => 60 / sh.bpm / 4 * (sh.step % 2 ? 1 + SWING : 1 - SWING),
+      fire: t => { sh.subs.forEach(f => f(t)); sh.step++; } });
+    return sh;
+  },
+  modes: { label: 'Tempo', opts: [{ n: 'Lento', v: 66, d: '66 battiti al minuto' }, { n: 'Medio', v: 74, d: '74 battiti al minuto' }, { n: 'Mosso', v: 84, d: '84 battiti al minuto' }], def: 1,
+    apply: (sh, v) => { sh.bpm = v; } },
+  channels: [
+    { n: 'Cassa', d: 'Colpo morbido e rotondo sul primo tempo', lv: 0.61, tg: -24,
+      b: (io, sh) => { const K = io.pool('lofiKick'); io.on(sh.subs, t => { const s = sh.step % 16, odd = Math.floor(sh.step / 16) % 2;
+        if (s === 0 || s === 10 || (s === 7 && odd && Math.random() < .5)) io.hit(pick(K), t, { gain: s ? .7 : 1 }); }); } },
+    { n: 'Rullante', d: 'Colpo sul due e sul quattro, smorzato', lv: 0.871, tg: -26,
+      b: (io, sh) => { const S = io.pool('lofiSnare'); io.on(sh.subs, t => { const s = sh.step % 16;
+        if (s === 4 || s === 12) io.hit(pick(S), t + rnd(0, .012), { gain: rnd(.75, .95), pan: .08 });
+        else if (s === 15 && Math.random() < .15) io.hit(pick(S), t, { gain: .18, pan: .08 }); }); } },
+    { n: 'Charleston', d: 'Piatti chiusi in ottavi, con lo swing', lv: 0.871, tg: -30,
+      b: (io, sh) => { const H = io.pool('lofiHat'); io.on(sh.subs, t => { const s = sh.step % 16;
+        if (s % 2 === 0 ? Math.random() > .08 : Math.random() < .1) io.hit(pick(H), t, { gain: s % 2 ? .15 : lr(.3, .65) * (s % 4 ? .7 : 1), pan: .3 }); }); } },
+    { n: 'Basso', d: 'La nota fondamentale di ogni accordo', lv: 0.385, tg: -24,
+      b: (io, sh) => io.on(sh.subs, t => { const s = sh.step % 16, root = lofiChord(sh)[1], q = 60 / sh.bpm;
+        const play = (m, d, v) => { const f = mtof(m); partialNote(io.ctx, io.out, t, [{ f, a: v * .6, att: .012, tau: d * .8 }, { f: f * 2, a: v * .14, att: .012, tau: d * .5 }, { f: f * 3, a: v * .05, att: .012, tau: d * .3 }], -.05, sh.wow); };
+        if (s === 0) play(root, q * 1.6, .9); else if (s === 10) play(root, q * .7, .7); else if (s === 14 && Math.random() < .5) play(root + 7, q * .4, .55); }) },
+    { n: 'Accordi', d: 'Piano elettrico: un accordo jazz per battuta', lv: 0.473, tg: -22,
+      b: (io, sh) => { const lp = io.bq('lowpass', 2400, .6); lp.connect(io.out);
+        io.on(sh.subs, t => { const s = sh.step % 16, ch = lofiChord(sh)[0], bar = lofiBar(sh);
+          if (s === 0) ch.forEach((m, k) => rhodesNote(io.ctx, lp, t + k * rnd(.008, .018), m, rnd(.4, .55), bar * .95, (k / (ch.length - 1) - .5) * .5, sh.wow));
+          else if (s === 9 && Math.random() < .3) ch.slice(1).forEach((m, k) => rhodesNote(io.ctx, lp, t + k * .01, m, rnd(.22, .3), bar * .4, 0, sh.wow)); }); } },
+    { n: 'Melodia', d: 'Qualche nota sparsa in alto, mai invadente', lv: 0.871, tg: -27,
+      b: (io, sh) => { const lp = io.bq('lowpass', 3000, .6); lp.connect(io.out);
+        io.on(sh.subs, t => { if (sh.step % 2 === 0 && Math.random() < .13) { const m = pick(LOFI_MEL); rhodesNote(io.ctx, lp, t, m, rnd(.3, .45), rnd(.3, .9), rnd(-.4, .4), sh.wow); } }); } },
+    { n: 'Atmosfera', d: 'Un tappeto morbido sotto gli accordi', lv: 0.327, tg: -28,
+      b: (io, sh) => io.on(sh.subs, t => { if (sh.step % 16 === 0) { const bar = lofiBar(sh); lofiChord(sh)[0].slice(0, 3).forEach(m => padSwell(io.ctx, io.out, t, m + 12, bar * 1.1, .12, 1000, sh.wow)); } }) },
+    { n: 'Vinile', d: 'Crepitii e piccoli scoppi del disco', lv: 0.254, tg: -32,
+      b: io => { io.loop('crack', { rate: 5, gain: [.03, 1], cluster: .3 }); io.loop('pop', { rate: 1, gain: [.1, 1], level: .3 }); } },
+    { n: 'Nastro', d: 'Il fruscio di una cassetta', lv: 0.082, tg: -36,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 3200, .5]], gm: [.1, .05] }) },
+    { n: 'Pioggia', d: 'Pioggia leggera alla finestra', lv: 0.186, tg: -29,
+      b: io => { io.loop('drop', { rate: 30, gain: [.02, .4] }); io.cont({ noise: 'pink', f: [['lowpass', 1800, .7]], level: .5, gm: [.2, .05] }); } },
+  ],
+  presets: {
+    'Notte di studio': PM(1, 0.7, 0.65, 0.55, 0.75, 0.85, 0.5, 0.45, 0.6, 0.45, 0),
+    'Senza batteria': PM(0, 0, 0, 0, 0.7, 0.85, 0.55, 0.6, 0.65, 0.5, 0.35),
+    'Pioggia e vinile': PM(0, 0.6, 0.55, 0.4, 0.7, 0.8, 0.35, 0.6, 0.75, 0.5, 0.75),
+    'Più ritmo': PM(2, 0.8, 0.75, 0.7, 0.8, 0.75, 0.55, 0.3, 0.45, 0.35, 0),
+  },
+  def: 'Notte di studio',
+},
+{
+  id: 'generativa', name: 'Musica generativa', cat: 'Musica per studiare', tint: ['#14223a', '#2a1a36'], gain: 2.5,
+  desc: 'Note lente di piano, celesta e archi scelte a caso su accordi che cambiano piano piano. Non si ripete mai.',
+  setup: io => {
+    const sh = { mode: GEN_MODES[0], ci: 0, hist: [{ t: 0, ci: 0 }], lis: [], ...makeSpace(io) };
+    io.events({ first: () => 16, interval: () => 16, fire: t => {
+      sh.ci = (sh.ci + 1) % 4; sh.hist.push({ t, ci: sh.ci }); if (sh.hist.length > 6) sh.hist.shift();
+      sh.lis.forEach(f => f(t, false)); } });
+    sh.retune = (t, ins) => sh.lis.forEach(f => f(t, ins));
+    return sh;
+  },
+  modes: { label: 'Atmosfera', opts: GEN_MODES.map(m => ({ n: m.n, v: m, d: m.d })), def: 0,
+    apply: (sh, v, ctx, ins) => { sh.mode = v; sh.retune(ctx.currentTime, ins); } },
+  channels: [
+    { n: 'Pianoforte', d: 'Frasi brevi di una o tre note, lontane tra loro', lv: 0.473, tg: -22,
+      b: (io, sh) => { io.post.connect(sh.send);
+        io.events({ rate: 1 / 3, cluster: .6, speed: .05, fire: t => { const n = 1 + (Math.random() * 3 | 0);
+          for (let k = 0; k < n; k++) { const tk = t + k * rnd(.28, .6); pianoNote(io.ctx, io.out, tk, genPick(sh, tk, 62, 86), lr(.25, .7)); } } }); } },
+    { n: 'Piano grave', d: 'La nota fondamentale, ogni tanto, nel registro basso', lv: 0.933, tg: -27,
+      b: (io, sh) => { io.post.connect(sh.send);
+        io.events({ rate: 1 / 8, fire: t => { const m = genTones(sh, t)[Math.random() < .7 ? 0 : 2] - 12; pianoNote(io.ctx, io.out, t, m, lr(.35, .6)); } }); } },
+    { n: 'Celesta', d: 'Campanelle cristalline molto in alto', lv: 0.589, tg: -28,
+      b: (io, sh) => { io.post.connect(sh.send);
+        io.events({ rate: 1 / 7, cluster: .5, fire: t => bellNote(io.ctx, io.out, t, genPick(sh, t, 84, 98), lr(.3, .7)) }); } },
+    { n: 'Kalimba', d: 'Piccole scale di lamelle pizzicate', lv: 0.462, tg: -27,
+      b: (io, sh) => { io.post.connect(sh.send);
+        io.events({ rate: 1 / 6, cluster: .8, fire: t => { const n = 2 + (Math.random() * 3 | 0), up = Math.random() < .5;
+          let notes = []; for (let k = 0; k < n; k++) notes.push(genPick(sh, t, 67, 86)); notes.sort((a, b) => up ? a - b : b - a);
+          notes.forEach((m, k) => kalimbaNote(io.ctx, io.out, t + k * rnd(.17, .28), m, lr(.3, .7))); } }); } },
+    { n: 'Tappeto', d: 'L\'accordo tenuto sotto, che cambia ogni 16 secondi', lv: 0.078, tg: -27,
+      b: (io, sh) => { io.post.connect(sh.send);
+        const lp = io.bq('lowpass', 700, .5), g = io.gain(1); lp.connect(g).connect(io.out); io.mod(lp.frequency, 300, .03); io.mod(g.gain, .3, .04);
+        const vs = genTones(sh, 0).map(m => { const o = [-6, 6].map(c => { const x = io.osc('sawtooth', mtof(m)); x.detune.value = c; x.connect(lp); return x; }); return o; });
+        sh.lis.push((t, ins) => genTones(sh, t).forEach((m, k) => vs[k].forEach(o => ins ? (o.frequency.value = mtof(m)) : o.frequency.setTargetAtTime(mtof(m), t, 1.2)))); } },
+    { n: 'Archi', d: 'Note d\'archi lunghe che si gonfiano e svaniscono', lv: 0.617, tg: -27,
+      b: (io, sh) => { io.post.connect(sh.send);
+        io.events({ rate: 1 / 9, fire: t => padSwell(io.ctx, io.out, t, genPick(sh, t, 55, 74), rnd(8, 12), .18, 1400) }); } },
+    { n: 'Basso profondo', d: 'Una nota grave e calda che segue gli accordi', lv: 0.058, tg: -28,
+      b: (io, sh) => { io.post.connect(sh.send);
+        const g = io.gain(1), o = [io.osc('sine', 0), io.osc('sine', 0)]; o[1].detune.value = 1200; const h = io.gain(.15);
+        o[0].connect(g); o[1].connect(h).connect(g); g.connect(io.out); io.mod(g.gain, .25, .03);
+        const set = (t, ins) => { const f = mtof(genTones(sh, t)[0] - 12); o.forEach(x => ins ? (x.frequency.value = f) : x.frequency.setTargetAtTime(f, t, .8)); };
+        set(0, true); sh.lis.push(set); } },
+    { n: 'Spazio', d: 'Il riverbero: quanto è grande la sala', lv: 1,
+      b: (io, sh) => sh.ret.connect(io.out) },
+    { n: 'Onde lontane', d: 'Respiri lenti di rumore, come un mare lontano', lv: 0.575, tg: -29,
+      b: io => io.events({ rate: 1 / 11, first: () => rnd(1, 6), fire: t => io.swell(t, { noise: 'brown', type: 'lowpass', f0: 180, f1: 700, Q: .5, a: rnd(3, 5), h: rnd(.5, 2), r: rnd(4, 7), peak: .9, pan: rnd(-.5, .5) }) }) },
+    { n: 'Aria', d: 'Un soffio leggero che riempie il silenzio', lv: 0.135, tg: -34,
+      b: io => io.cont({ noise: 'pink', f: [['bandpass', 2800, .6]], gm: [.3, .04] }) },
+  ],
+  presets: {
+    'Pianoforte nella nebbia': PM(0, 0.85, 0.6, 0.45, 0, 0.6, 0.45, 0.55, 0.8, 0.35, 0.3),
+    'Carillon': PM(0, 0.5, 0, 0.9, 0.9, 0.55, 0, 0.45, 0.85, 0, 0.35),
+    'Solo piano': PM(1, 0.85, 0.65, 0, 0, 0, 0, 0.3, 0.75, 0, 0.2),
+    'Orizzonte': PM(2, 0, 0.4, 0.35, 0, 0.72, 0.68, 0.62, 0.8, 0.55, 0.35),
+    'Pensieri': PM(3, 0.85, 0.6, 0.35, 0.5, 0.6, 0.45, 0.55, 0.75, 0.35, 0.3),
+  },
+  def: 'Pianoforte nella nebbia',
+},
+];
+
+/* --- Scene: combinazioni pronte di più suoni insieme [suono, volume nel mix, preset facoltativo] --- */
+const SCENES = [
+  { n: 'Baita nella bufera', d: 'Il fuoco che scoppietta mentre fuori soffia il vento.', l: [['camino', 1], ['vento', .6]] },
+  { n: 'Faro in tempesta', d: 'Onde contro gli scogli e un temporale sopra il mare.', l: [['mare', 1], ['temporale', .55]] },
+  { n: 'Treno di notte', d: 'Il ritmo dei binari e la pioggia sui finestrini.', l: [['treno', 1], ['pioggia', .5]] },
+  { n: 'Biblioteca sotto la pioggia', d: 'Pagine, matite e pioggia sui vetri alti.', l: [['biblioteca', 1], ['pioggia', .45]] },
+  { n: 'Lo-fi al caffè', d: 'Beat morbido con il brusio di una caffetteria intorno.', l: [['lofi', 1, 'Notte di studio'], ['caffe', .45]] },
+  { n: 'Pianoforte nel bosco', d: 'Note lente di piano tra uccelli e fronde.', l: [['generativa', 1, 'Solo piano'], ['foresta', .5]] },
+  { n: 'Notte in astronave', d: 'Musica sospesa nel ronzio di una nave in viaggio.', l: [['generativa', .9, 'Orizzonte'], ['astronave', .55]] },
+  { n: 'Campeggio', d: 'Un fuoco acceso accanto a un ruscello.', l: [['camino', .9], ['ruscello', .6]] },
+];
+
+const SOUNDS = [...SOUNDS_STUDY, ...SOUNDS_MUSIC, ...SOUNDS_BRAIN, ...SOUNDS_BASE, ...SOUNDS_MACHINES];
+// livelli interni dei suoni aggiunti, tarati misurando la loudness di ogni componente da solo
+const CAL = {"binaurale": [0.0684, 0.0575, 0.0437, 0.0582, 0.0603, 0.0562, 0.0507, 0.0473, 0.0427, 0.243], "isocroni": [0.0603, 0.0582, 0.0569, 0.0569, 0.0562, 0.0556, 0.055, 0.0537, 0.0495, 0.412], "gamma40": [0.0776, 0.881, 0.0716, 0.804, 0.0692, 0.767, 0.684, 0.575, 0.55, 0.61], "bordone": [0.0759, 0.115, 0.0575, 0.0851, 0.0794, 0.0902, 0.07, 0.0513, 0.0692, 0.0822], "campane": [0.151, 0.184, 0.193, 0.135, 0.168, 0.18, 0.146, 0.136, 0.164, 0.204], "astronave": [0.309, 0.038, 0.0724, 0.55, 0.624, 0.02, 0.302, 0.0543, 0.172, 0.0708], "ventilatore": [0.631, 0.0313, 0.473, 0.501, 0.385, 0.17, 0.275, 0.0484, 0.15, 0.0708], "datacenter": [0.653, 0.0245, 0.531, 0.49, 0.417, 0.00891, 0.646, 0.245, 0.146, 0.0741], "treno": [0.569, 0.543, 0.724, 0.0432, 0.582, 0.32, 1.53, 1.48, 0.153, 0.0692]};
+for (const s of SOUNDS) if (CAL[s.id]) s.channels.forEach((c, i) => (c.lv = CAL[s.id][i]));
+
+/* =========================================================================
+   App
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('suoni:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('suoni:' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
+const TIMERS = [0, 15, 30, 45, 60, 90];
+const ROTS = [0, 10, 20, 30, 60];
+
+
+function playBell(f = 261.63, gain = 1) {
+  const bv = app.bellVol == null ? 1 : app.bellVol;
+  if (bv <= 0) return;                        // campana azzerata: niente suono
+  if (!app.ctx) app.initAudio();
+  if (app.ctx.state === 'suspended') app.ctx.resume();
+  const g = app.ctx.createGain(); g.gain.value = 1.3 * bv * bv;   // bv² = percezione più naturale
+  g.connect(app.lim);             // bypass pauseG: la campana suona sempre, anche se gli studi sono in pausa
+  const io = { ctx: app.ctx, out: g };
+  bowlStrike(io, f, app.ctx.currentTime, gain);
+  setTimeout(() => { try { g.disconnect(); } catch(e){} }, 9000);
+}
+
+const POMO_PRESETS = [{ label: "Disattivato", f: 0, b: 0 }, { label: "50 / 10 min (Focus studio)", f: 50, b: 10 }, { label: "25 / 5 min (Pomodoro)", f: 25, b: 5 }, { label: "90 / 20 min (Ciclo lungo)", f: 90, b: 20 }];
+
+const app = {
+  ctx: null, master: null, pauseG: null, vol: 0.7, bellVol: 1,
+  layers: new Map(),
+  curId: null, def: null, values: [], mode: null,
+  playing: false, anim: false,
+  timerEnd: 0, timerMin: 0, rotMin: 0, rotNext: 0,
+  pomodoro: { active: false, presetIdx: 0, phase: 'focus', leftSec: 0, focusMin: 50, breakMin: 10, cycles: 0, paused: false },
+
+  initAudio() {
+    if (this.ctx) return;
+    const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+    this.master = ctx.createGain(); this.pauseG = ctx.createGain();
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
+    this.lim = lim;
+    this.master.connect(this.pauseG).connect(lim).connect(ctx.destination);
+    this.setVolume(LS.get('volume', .7));
+    media.init();
+    setInterval(() => {
+      if (this.playing) {
+        this.layers.forEach(l => { if (l.engine) l.engine.schedule(ctx.currentTime + 1.5, ctx.currentTime); });
+      }
+    }, 250);
+    setInterval(() => {
+      if (this.anim) {
+        this.layers.forEach(l => { if (l.engine) l.engine.animStep(true); });
+      }
+    }, 1600);
+  },
+
+  setVolume(v) { this.vol = v; if (this.master) this.master.gain.setTargetAtTime(v * v, this.ctx.currentTime, .05); LS.set('volume', v); },
+  // volume della campana (Pomodoro): 0 = muta, 1 = come prima, fino a 1.5
+  setBellVolume(v) {
+    this.bellVol = v; LS.set('bellVol', v);
+    const lab = document.querySelector('#bellVolVal');
+    if (lab) { lab.textContent = Math.round(v * 100) + '%'; lab.style.opacity = v === 0 ? .45 : 1; }
+  },
+
+  ensureLayer(id, autoplay = true, vol = 1) {
+    if (this.layers.has(id)) return this.layers.get(id);
+    const def = SOUNDS.find(s => s.id === id); if (!def) return null;
+    this.initAudio();
+    const st = LS.get('state:' + id, null), dp = def.presets[def.def];
+    const values = st && st.values && st.values.length === 10 ? st.values.slice() : dp.slice();
+    const mode = def.modes ? (st && st.m != null ? st.m : (dp.m ?? def.modes.def)) : null;
+
+    const gainNode = this.ctx.createGain();
+    gainNode.gain.value = vol * vol;
+    gainNode.connect(this.master);
+
+    const engine = new Engine(this.ctx, gainNode, def);
+    values.forEach((v, i) => engine.setValue(i, v, true));
+    if (def.modes) engine.setMode(def.modes.opts[mode].v, true);
+
+    if (this.playing) {
+      engine.start(this.ctx.currentTime + .05, .6);
+      engine.schedule(this.ctx.currentTime + 1.5, this.ctx.currentTime);
+    }
+
+    const layer = { id, def, engine, gainNode, vol, values, mode };
+    this.layers.set(id, layer);
+    paintMixBar();
+    return layer;
+  },
+
+  removeLayer(id, silent) {
+    const layer = this.layers.get(id); if (!layer) return;
+    if (layer.engine) layer.engine.stop(silent ? .1 : .4);
+    setTimeout(() => { try { layer.gainNode.disconnect(); } catch (e) {} }, 800);
+    this.layers.delete(id);
+    if (this.curId === id) {
+      const rem = [...this.layers.keys()];
+      if (rem.length > 0) this.open(rem[0], false);
+      else { this.curId = null; this.def = null; location.hash = ''; renderHome(); }
+    }
+    paintMixBar(); paintPlay();
+  },
+
+  setLayerVol(id, v) {
+    const layer = this.layers.get(id); if (!layer) return;
+    layer.vol = clamp(v, 0, 1);
+    if (this.ctx) layer.gainNode.gain.setTargetAtTime(layer.vol * layer.vol, this.ctx.currentTime, .04);
+    paintMixBar();
+  },
+
+  toggleMix(id) {
+    if (this.layers.has(id)) {
+      if (this.layers.size > 1) this.removeLayer(id);
+    } else {
+      this.ensureLayer(id, true, .75);
+      if (!this.playing) this.play();
+    }
+  },
+
+  open(id, autoplay, xfade) {
+    const def = SOUNDS.find(s => s.id === id); if (!def) return;
+    if (!this.layers.has(id)) this.clearMix();   // un suono nuovo sostituisce il mix (per aggiungere c'è "+ Mix")
+    const layer = this.ensureLayer(id, autoplay, 1);
+    this.curId = id; this.def = def;
+    this.values = layer.values; this.mode = layer.mode;
+    document.title = def.name + ' · Suoni';
+    renderPlayer();
+    if (autoplay) this.play(xfade); else paintPlay();
+  },
+
+  next(dir, xfade) {
+    const favs = LS.get('favs', []), list = favs.length >= 2 ? SOUNDS.filter(s => favs.includes(s.id)) : SOUNDS;
+    let k = list.findIndex(s => this.def && s.id === this.def.id);
+    k = k < 0 ? (dir > 0 ? 0 : list.length - 1) : (k + dir + list.length) % list.length;
+    const id = list[k].id;
+    this.open(id, this.playing || this.layers.size === 0, xfade);
+    if (!$('#player').hidden) location.hash = '#/' + id;
+  },
+
+  setMode(k) {
+    if (!this.def.modes) return;
+    this.mode = k;
+    const layer = this.layers.get(this.curId);
+    if (layer) { layer.mode = k; if (layer.engine) layer.engine.setMode(this.def.modes.opts[k].v); }
+    paintModes(); paintPresets(); this.persist();
+  },
+
+  setRotation(min) { this.rotMin = min; this.rotNext = min ? Date.now() + min * 60000 : 0; LS.set('rot', min); paintTimer(); },
+
+  play(xfade) {
+    this.initAudio();
+    const ctx = this.ctx;
+    if (ctx.state === 'suspended') ctx.resume();
+    this.pauseG.gain.cancelScheduledValues(ctx.currentTime);
+    this.pauseG.gain.setTargetAtTime(1, ctx.currentTime, .08);
+    clearTimeout(this._susp);
+
+    if (this.layers.size === 0 && this.def) this.ensureLayer(this.def.id, true);
+    this.layers.forEach(l => {
+      if (l.engine && !l.engine.started) {
+        l.engine.start(ctx.currentTime + .05, xfade ? 3 : .5);
+        l.engine.schedule(ctx.currentTime + 1.5, ctx.currentTime);
+      }
+    });
+
+    this.playing = true; paintPlay(); paintMixBar();
+  },
+
+  pause() {
+    if (!this.ctx) return;
+    this.playing = false; paintPlay(); paintMixBar();
+    const g = this.pauseG.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setTargetAtTime(0, t, .08);
+    this._susp = setTimeout(() => { if (!this.playing) this.ctx.suspend(); }, 450);
+  },
+
+  toggle() { this.playing ? this.pause() : this.play(); },
+
+  setValue(i, v) {
+    v = Math.round(clamp(v, 0, 1) * 1000) / 1000;
+    this.values[i] = v;
+    const layer = this.layers.get(this.curId);
+    if (layer) { layer.values[i] = v; if (layer.engine) layer.engine.setValue(i, v); }
+    paintCh(i); paintPresets();
+  },
+
+  setAll(vals) { vals.forEach((v, i) => this.setValue(i, v)); if (vals.m != null) this.setMode(vals.m); this.persist(); },
+  persist() { if (this.def) LS.set('state:' + this.def.id, { values: this.values, m: this.mode }); },
+  persistSoon() { clearTimeout(this._ps); this._ps = setTimeout(() => this.persist(), 400); },
+
+  setTimer(min) {
+    this.timerMin = min; this.timerEnd = min ? Date.now() + min * 60000 : 0;
+    if (this.ctx && this.playing) this.pauseG.gain.setTargetAtTime(1, this.ctx.currentTime, .1);
+    paintTimer();
+  },
+
+  clearMix() {
+    this.layers.forEach(l => { l.engine.stop(.3); setTimeout(() => { try { l.gainNode.disconnect(); } catch (e) {} }, 800); });
+    this.layers.clear();
+  },
+
+  // Scena: svuota il mix e ci mette i suoni della scena, ognuno col suo volume (e preset)
+  playScene(sc) {
+    this.initAudio();
+    this.clearMix(); this.curId = null; this.def = null;
+    for (const [id, vol, pre] of sc.l) {
+      const layer = this.ensureLayer(id, true, vol), pv = layer && pre && layer.def.presets[pre];
+      if (!pv) continue;
+      pv.forEach((v, i) => { layer.values[i] = v; layer.engine.setValue(i, v, true); });
+      if (pv.m != null && layer.def.modes) { layer.mode = pv.m; layer.engine.setMode(layer.def.modes.opts[pv.m].v, true); }
+    }
+    this.open(sc.l[0][0], true);
+    location.hash = '#/' + sc.l[0][0];
+  },
+
+  setPomodoro(idx) {
+    const p = POMO_PRESETS[idx];
+    if (!p || p.f === 0) {
+      this.pomodoro.active = false; this.pomodoro.presetIdx = 0;
+    } else {
+      this.pomodoro.active = true; this.pomodoro.presetIdx = idx;
+      this.pomodoro.phase = 'focus'; this.pomodoro.focusMin = p.f; this.pomodoro.breakMin = p.b;
+      this.pomodoro.leftSec = p.f * 60; this.pomodoro.paused = false;
+      if (!this.playing) this.play();
+    }
+    paintPomodoro();
+  },
+  togglePomo() {
+    this.pomodoro.paused = !this.pomodoro.paused;
+    paintPomodoro();
+  },
+  skipPomoPhase() {
+    if (!this.pomodoro.active) return;
+    if (this.pomodoro.phase === 'focus') {
+      this.pomodoro.phase = 'break';
+      this.pomodoro.leftSec = this.pomodoro.breakMin * 60;
+      playBell(261.63, 1.2);
+    } else {
+      this.pomodoro.phase = 'focus';
+      this.pomodoro.leftSec = this.pomodoro.focusMin * 60;
+      playBell(329.63, 1.0); setTimeout(() => playBell(392, 1.2), 900);
+    }
+    paintPomodoro();
+  }
+};
+
+
+/* --- tasti multimediali (cuffie, tastiera, Centro di Controllo) ---
+   Chrome manda i tasti play/pausa solo a una pagina con un elemento audio
+   in riproduzione: ne suoniamo uno muto in loop insieme al suono vero. */
+function silentWavUrl() {
+  const sr = 8000, n = sr * 6, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.random() * 3 | 0) - 1, true);   // ±1 su 32768: inudibile
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+const media = {
+  el: null,
+  init() {
+    if (this.el || !('mediaSession' in navigator)) return;
+    this.el = new Audio(silentWavUrl()); this.el.loop = true;
+    const h = { play: () => app.play(), pause: () => app.pause(), stop: () => app.pause(),
+                nexttrack: () => app.next(1), previoustrack: () => app.next(-1) };
+    for (const [k, f] of Object.entries(h)) { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {} }
+  },
+  sync() {
+    if (!this.el) return;
+    const ms = navigator.mediaSession;
+    if (app.playing) { this.el.play().catch(() => {}); ms.playbackState = 'playing'; }
+    else { this.el.pause(); ms.playbackState = 'paused'; }
+    if (app.def) ms.metadata = new MediaMetadata({ title: app.def.name, artist: 'Suoni', album: presetName() || 'Personalizzato' });
+  },
+};
+function presetName() {
+  if (!app.def) return '';
+  const e = Object.entries(app.def.presets).find(([, v]) => same(app.values, v) && (v.m == null || v.m === app.mode));
+  return e ? e[0] : '';
+}
+
+/* --- interfaccia --- */
+function setStatus(t) { $('#status').textContent = t; }
+
+function paintPlay() {
+  const icon = app.playing ? ICON_PAUSE : ICON_PLAY;
+  $('#bPlay').innerHTML = icon; $('#miniPlay').innerHTML = icon;
+  $('#bPlay').setAttribute('aria-label', app.playing ? 'Pausa' : 'Play');
+  if (!app.timerEnd && !app.pomodoro.active) {
+    const count = app.layers.size;
+    setStatus(app.playing ? (count > 1 ? `In riproduzione · Mix di ${count} suoni` : 'In riproduzione') : (app.layers.size > 0 ? 'In pausa' : 'Premi play'));
+  }
+  document.querySelectorAll('.card').forEach(c => {
+    const id = c.dataset.id;
+    const active = app.layers.has(id);
+    c.classList.toggle('playing', app.playing && active);
+    c.classList.toggle('in-mix', active);
+    const btn = c.querySelector('.btn-card-mix');
+    if (btn) btn.textContent = active ? '✓ Nel mix' : '＋ Mix';
+  });
+  const names = [...app.layers.values()].map(l => l.def.name);
+  $('#miniName').textContent = names.length > 1 ? names.join(' + ') : (app.def ? app.def.name : '');
+  updateMini(); media.sync();
+}
+
+function updateMini() { $('#mini').classList.toggle('show', !!(app.layers.size > 0 && $('#player').hidden)); }
+
+function paintMixBar() {
+  const bar = $('#mixBar'); if (!bar) return;
+  const list = [...app.layers.values()];
+  const box = $('#mixChips'); box.innerHTML = '';
+  list.forEach(layer => {
+    const chip = document.createElement('div');
+    chip.className = 'mix-chip' + (app.curId === layer.id ? ' focus' : '');
+    chip.innerHTML = `<span>${layer.def.name}</span>
+      <input type="range" min="0" max="1" step="0.05" value="${layer.vol}" title="Volume: ${Math.round(layer.vol * 100)}%" aria-label="Volume ${layer.def.name}">
+      <button class="del" title="Rimuovi dal mix" aria-label="Rimuovi">×</button>`;
+    chip.querySelector('span').onclick = () => { app.open(layer.id, false); };
+    const slider = chip.querySelector('input');
+    slider.onclick = e => e.stopPropagation();
+    slider.oninput = e => { app.setLayerVol(layer.id, +e.target.value); };
+    chip.querySelector('.del').onclick = e => { e.stopPropagation(); app.removeLayer(layer.id); };
+    box.appendChild(chip);
+  });
+  $('#bSolo').hidden = list.length <= 1;
+}
+
+function renderHome() {
+  const cats = {};
+  SOUNDS.forEach(s => (cats[s.cat] = cats[s.cat] || []).push(s));
+  const box = $('#cats'); box.innerHTML = '';
+  const ss = document.createElement('div'); ss.className = 'cat';
+  ss.innerHTML = '<h2>Scene</h2><div class="grid"></div>';
+  for (const sc of SCENES) {
+    const b = document.createElement('button'); b.className = 'card scene';
+    const names = sc.l.map(([id]) => (SOUNDS.find(s => s.id === id) || {}).name).filter(Boolean).join(' + ');
+    b.innerHTML = `<h3>${sc.n}</h3><p>${sc.d}</p><span class="scene-mix">${names}</span>`;
+    b.onclick = () => app.playScene(sc);
+    ss.querySelector('.grid').appendChild(b);
+  }
+  box.appendChild(ss);
+  for (const [cat, list] of Object.entries(cats)) {
+    const sec = document.createElement('div'); sec.className = 'cat';
+    sec.innerHTML = `<h2>${cat}</h2><div class="grid"></div>`;
+    for (const s of list) {
+      const b = document.createElement('button'); b.className = 'card'; b.dataset.id = s.id;
+      const pv = s.presets[s.def];
+      const fav = LS.get('favs', []).includes(s.id);
+      const inMix = app.layers.has(s.id);
+      b.innerHTML = `
+        <div class="card-tools">
+          <button class="btn-card-mix" title="Aggiungi o rimuovi dal mix in riproduzione">${inMix ? '✓ Nel mix' : '＋ Mix'}</button>
+          <span class="star${fav ? ' on' : ''}" role="button" aria-label="Preferito" title="Aggiungi o togli dai preferiti">★</span>
+        </div>
+        <span class="now">● in riproduzione</span>
+        <h3>${s.name}${s.phones ? ' <span class="phones">cuffie</span>' : ''}</h3>
+        <p>${s.desc}</p>
+        <div class="bars">${pv.map((v, i) => `<span style="height:${8 + v * 92}%;background:${RAINBOW[i]}"></span>`).join('')}</div>`;
+
+      b.onclick = e => {
+        if (e.target.classList.contains('star')) { e.stopPropagation(); toggleFav(s.id); return; }
+        if (e.target.classList.contains('btn-card-mix')) { e.stopPropagation(); app.toggleMix(s.id); return; }
+        app.open(s.id, true); location.hash = '#/' + s.id;
+      };
+      sec.querySelector('.grid').appendChild(b);
+    }
+    box.appendChild(sec);
+  }
+}
+
+function toggleFav(id) {
+  const f = LS.get('favs', []), k = f.indexOf(id);
+  if (k < 0) f.push(id); else f.splice(k, 1);
+  LS.set('favs', f); renderHome(); paintPlay(); if (app.def) paintChips();
+}
+
+function paintChips() {
+  const favs = LS.get('favs', []);
+  $('#chips').innerHTML = SOUNDS.map(s => `<button class="pill${app.def && s.id === app.def.id ? ' on' : ''}" data-id="${s.id}">${favs.includes(s.id) ? '★ ' : ''}${s.name}</button>`).join('');
+  $('#chips').querySelectorAll('button').forEach(b => b.onclick = () => { app.open(b.dataset.id, app.playing); location.hash = '#/' + b.dataset.id; });
+  const cur = $('#chips .on'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#bFav').classList.toggle('on', favs.includes(app.def.id));
+}
+
+function paintModes() {
+  const box = $('#modes'), m = app.def.modes;
+  box.hidden = !m; if (!m) return;
+  box.innerHTML = `<span class="small">${m.label}:</span>` + m.opts.map((o, k) => `<button class="pill${k === app.mode ? ' on' : ''}" title="${o.d || ''}">${o.n}</button>`).join('');
+  box.querySelectorAll('button').forEach((b, k) => b.onclick = () => app.setMode(k));
+}
+
+function renderPlayer() {
+  const def = app.def;
+  $('#ptitle').textContent = def.name; $('#psub').textContent = def.desc;
+  paintChips(); paintModes(); paintMixBar();
+  document.documentElement.style.setProperty('--t1', def.tint[0]);
+  document.documentElement.style.setProperty('--t2', def.tint[1]);
+  const mx = $('#mixer'); mx.innerHTML = '';
+  def.channels.forEach((cd, i) => {
+    const el = document.createElement('div'); el.className = 'ch'; el.style.setProperty('--c', RAINBOW[i]);
+    el.innerHTML = `<div class="pct"></div><div class="hit" tabindex="0" role="slider" aria-label="${cd.n}" aria-valuemin="0" aria-valuemax="100"><div class="track"><div class="fill"></div><div class="knob"></div></div></div><div class="lab" title="${cd.d || ''}">${cd.n}</div>`;
+    const hit = el.querySelector('.hit'), track = el.querySelector('.track');
+    const fromY = y => { const r = track.getBoundingClientRect(); app.setValue(i, 1 - (y - r.top) / r.height); };
+    hit.addEventListener('pointerdown', e => {
+      e.preventDefault(); hit.focus(); hit.setPointerCapture(e.pointerId); fromY(e.clientY);
+      const mv = ev => fromY(ev.clientY);
+      const up = () => { hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up); app.persist(); };
+      hit.addEventListener('pointermove', mv); hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
+    });
+    hit.addEventListener('wheel', e => { e.preventDefault(); app.setValue(i, app.values[i] - Math.sign(e.deltaY) * .02); app.persistSoon(); }, { passive: false });
+    hit.addEventListener('keydown', e => {
+      const k = { ArrowUp: .02, ArrowRight: .02, ArrowDown: -.02, ArrowLeft: -.02, PageUp: .1, PageDown: -.1 }[e.key];
+      if (k != null) { e.preventDefault(); e.stopPropagation(); app.setValue(i, app.values[i] + k); app.persistSoon(); }
+    });
+    mx.appendChild(el);
+  });
+  def.channels.forEach((_, i) => paintCh(i));
+  $('#comp').innerHTML = def.channels.map((cd, i) => `<li><i style="background:${RAINBOW[i]}"></i><b>${cd.n}</b><span>${cd.d || ''}</span></li>`).join('');
+  paintPresets(); paintMine(); paintTimer(); paintPomodoro(); paintPlay();
+  $('#bAnim').classList.toggle('on', app.anim);
+}
+
+function paintCh(i) {
+  const el = $('#mixer').children[i]; if (!el) return;
+  const v = app.values[i];
+  const layer = app.layers.get(app.curId);
+  const ch = layer && layer.engine && layer.engine.ch[i];
+  el.querySelector('.knob').style.bottom = (v * 100) + '%';
+  el.querySelector('.fill').style.height = (v * (ch ? ch.anim : 1) * 100) + '%';
+  el.querySelector('.pct').textContent = Math.round(v * 100);
+  el.querySelector('.hit').setAttribute('aria-valuenow', Math.round(v * 100));
+  el.classList.toggle('zero', v <= .004);
+}
+
+const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < .006);
+function paintPresets() {
+  const box = $('#presets'); if (!app.def) return;
+  box.innerHTML = '';
+  for (const [name, vals] of Object.entries(app.def.presets)) {
+    const a = document.createElement('a'); a.textContent = name;
+    if (same(app.values, vals) && (vals.m == null || vals.m === app.mode)) a.className = 'cur';
+    a.onclick = () => app.setAll(vals.slice());
+    box.appendChild(a);
+  }
+}
+
+function paintMine() {
+  const list = LS.get('presets:' + app.def.id, []), box = $('#mine');
+  box.innerHTML = list.length ? '' : '<span class="small">Nessuno salvato. Regola i cursori e premi “Salva”.</span>';
+  list.forEach((p, k) => {
+    const row = document.createElement('div');
+    row.innerHTML = `<a></a><button title="Elimina" aria-label="Elimina">×</button>`;
+    row.querySelector('a').textContent = p.name;
+    row.querySelector('a').onclick = () => { const v = p.values.slice(); if (p.m != null) v.m = p.m; app.setAll(v); };
+    row.querySelector('button').onclick = () => { list.splice(k, 1); LS.set('presets:' + app.def.id, list); paintMine(); };
+    box.appendChild(row);
+  });
+}
+
+function paintTimer() {
+  const box = $('#timers'); box.innerHTML = '';
+  for (const m of TIMERS) {
+    const b = document.createElement('button'); b.className = 'pill' + (app.timerMin === m ? ' on' : '');
+    b.textContent = m ? m + ' min' : 'Spento';
+    b.onclick = () => app.setTimer(m);
+    box.appendChild(b);
+  }
+  $('#bTimer').classList.toggle('on', !!app.timerEnd || app.pomodoro.active);
+  const rb = $('#rots'); rb.innerHTML = '';
+  for (const m of ROTS) {
+    const b = document.createElement('button'); b.className = 'pill' + (app.rotMin === m ? ' on' : '');
+    b.textContent = m ? 'ogni ' + m + ' min' : 'Spenta';
+    b.onclick = () => app.setRotation(m);
+    rb.appendChild(b);
+  }
+  const nf = LS.get('favs', []).length;
+  $('#rotInfo').textContent = app.rotMin ? `Passa al suono successivo ${nf >= 2 ? 'tra i tuoi ' + nf + ' preferiti (★)' : 'dell\'elenco'}, con dissolvenza.` : 'Per chi cambia spesso: il suono cambia da solo, con dissolvenza.';
+  tickTimer();
+}
+
+function tickTimer() {
+  const info = $('#timerInfo');
+  if (!app.timerEnd) { info.textContent = 'Il suono si abbassa piano negli ultimi 30 secondi e poi si ferma.'; return; }
+  const left = app.timerEnd - Date.now();
+  if (left <= 0) {
+    app.timerEnd = 0; app.timerMin = 0; app.pause(); paintTimer(); setStatus('Fermato dal timer'); return;
+  }
+  const m = Math.ceil(left / 60000);
+  info.textContent = `Si ferma tra ${m} min.`;
+  if (app.playing && !app.pomodoro.active) setStatus(`In riproduzione · si ferma tra ${m} min`);
+  if (left < 30000 && app.ctx && app.playing) app.pauseG.gain.setTargetAtTime(Math.max(0, left / 30000), app.ctx.currentTime, .5);
+}
+
+function paintPomodoro() {
+  const pb = $('#pomoPills'); pb.innerHTML = '';
+  POMO_PRESETS.forEach((p, idx) => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (app.pomodoro.presetIdx === idx ? ' on' : '');
+    b.textContent = p.label;
+    b.onclick = () => app.setPomodoro(idx);
+    pb.appendChild(b);
+  });
+  const card = $('#pomoCard');
+  card.hidden = !app.pomodoro.active;
+  if (!app.pomodoro.active) return;
+
+  const min = Math.floor(app.pomodoro.leftSec / 60);
+  const sec = app.pomodoro.leftSec % 60;
+  $('#pomoTime').textContent = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  const badge = $('#pomoBadge');
+  badge.textContent = app.pomodoro.phase === 'focus' ? `Studio (Ciclo ${app.pomodoro.cycles + 1})` : 'Pausa relax';
+  badge.className = 'pomo-badge ' + (app.pomodoro.phase === 'focus' ? 'focus' : 'break');
+  $('#bPomoToggle').textContent = app.pomodoro.paused ? 'Riprendi' : 'Pausa';
+  $('#pomoInfo').textContent = app.pomodoro.phase === 'focus' ? 'Campana tibetana morbida al termine per iniziare la pausa.' : 'Doppia campana e continua la riproduzione del suono di studio.';
+
+  if (app.playing) {
+    setStatus(`🎯 ${app.pomodoro.phase === 'focus' ? 'Focus studio' : 'Pausa'}: ${min}m ${sec}s rimasti`);
+    document.title = `(${min}m) ${app.pomodoro.phase === 'focus' ? 'Studio' : 'Pausa'} · Suoni`;
+  }
+}
+
+function tickPomodoro() {
+  if (!app.pomodoro.active || app.pomodoro.paused) return;
+  app.pomodoro.leftSec--;
+  if (app.pomodoro.leftSec <= 0) {
+    if (app.pomodoro.phase === 'focus') {
+      playBell(261.63, 1.4);
+      app.pomodoro.phase = 'break';
+      app.pomodoro.leftSec = app.pomodoro.breakMin * 60;
+      app.pomodoro.cycles++;
+    } else {
+      playBell(329.63, 1.1);
+      setTimeout(() => playBell(392.00, 1.3), 1100);
+      app.pomodoro.phase = 'focus';
+      app.pomodoro.leftSec = app.pomodoro.focusMin * 60;
+    }
+  }
+  paintPomodoro();
+}
+
+setInterval(() => {
+  if (app.timerEnd) tickTimer();
+  if (app.pomodoro.active) tickPomodoro();
+  if (app.rotNext) {
+    if (!app.playing) app.rotNext += 1000;
+    else if (Date.now() >= app.rotNext) { app.rotNext = Date.now() + app.rotMin * 60000; app.next(1, true); }
+  }
+}, 1000);
+
+let lastT = performance.now();
+function frame(now) {
+  const dt = (now - lastT) / 1000; lastT = now;
+  if (!$('#player').hidden && app.layers.has(app.curId)) {
+    const layer = app.layers.get(app.curId);
+    if (layer && layer.engine) {
+      const k = 1 - Math.exp(-dt / 2.5);
+      layer.engine.ch.forEach((ch, i) => { const prev = ch.anim; ch.anim += (ch.animT - ch.anim) * k; if (Math.abs(ch.anim - prev) > 1e-4) paintCh(i); });
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function openMixPicker() {
+  const modal = $('#mixPickerModal');
+  const box = $('#pickerCats'); box.innerHTML = '';
+  const cats = {};
+  SOUNDS.forEach(s => (cats[s.cat] = cats[s.cat] || []).push(s));
+  for (const [cat, list] of Object.entries(cats)) {
+    const sec = document.createElement('div');
+    sec.innerHTML = `<h4>${cat}</h4><div class="modal-grid"></div>`;
+    const grid = sec.querySelector('.modal-grid');
+    for (const s of list) {
+      const b = document.createElement('button');
+      const inMix = app.layers.has(s.id);
+      b.className = 'pill' + (inMix ? ' on' : '');
+      b.textContent = (inMix ? '✓ ' : '＋ ') + s.name;
+      b.onclick = () => {
+        app.toggleMix(s.id);
+        modal.hidden = true;
+      };
+      grid.appendChild(b);
+    }
+    box.appendChild(sec);
+  }
+  modal.hidden = false;
+}
+$('#bAddMix').onclick = openMixPicker;
+$('#bClosePicker').onclick = () => { $('#mixPickerModal').hidden = true; };
+$('#mixPickerModal').onclick = e => { if (e.target.id === 'mixPickerModal') $('#mixPickerModal').hidden = true; };
+$('#bSolo').onclick = () => {
+  if (!app.curId) return;
+  const rem = [...app.layers.keys()].filter(id => id !== app.curId);
+  rem.forEach(id => app.removeLayer(id));
+};
+
+$('#back').onclick = () => { location.hash = ''; };
+$('#prevS').onclick = () => app.next(-1);
+$('#nextS').onclick = () => app.next(1);
+$('#bFav').onclick = () => toggleFav(app.def.id);
+app.rotMin = LS.get('rot', 0); if (app.rotMin) app.rotNext = Date.now() + app.rotMin * 60000;
+$('#bPlay').onclick = () => app.toggle();
+$('#miniPlay').onclick = () => app.toggle();
+$('#miniOpen').onclick = () => { if (app.def) location.hash = '#/' + app.def.id; };
+$('#bReset').onclick = () => app.setAll(app.def.presets[app.def.def].slice());
+const shift = d => app.setAll(app.values.map(v => v > .004 ? clamp(v + d, .01, 1) : v));
+$('#bUp').onclick = () => shift(.05);
+$('#bDown').onclick = () => shift(-.05);
+$('#bAnim').onclick = () => {
+  app.anim = !app.anim; $('#bAnim').classList.toggle('on', app.anim);
+  app.layers.forEach(l => { if (l.engine) l.engine.animStep(app.anim); });
+};
+$('#bRand').onclick = () => app.setAll(app.values.map(() => Math.random() < .25 ? 0 : +rnd(.3, .85).toFixed(2)));
+$('#bTimer').onclick = () => { const k = TIMERS.indexOf(app.timerMin); app.setTimer(TIMERS[(k + 1) % TIMERS.length]); };
+$('#bSave').onclick = () => {
+  const name = prompt('Nome del preset:'); if (!name) return;
+  const list = LS.get('presets:' + app.def.id, []); list.push({ name: name.slice(0, 40), values: app.values.slice(), m: app.mode });
+  LS.set('presets:' + app.def.id, list); paintMine();
+};
+$('#vol').value = LS.get('volume', .7);
+$('#vol').oninput = e => app.setVolume(+e.target.value);
+$('#bellVol').value = LS.get('bellVol', 1);
+app.setBellVolume(+$('#bellVol').value);
+$('#bellVol').oninput = e => app.setBellVolume(+e.target.value);
+$('#bBellTest').onclick = () => playBell(261.63, 1.4);
+
+$('#bPomoToggle').onclick = () => app.togglePomo();
+$('#bPomoSkip').onclick = () => app.skipPomoPhase();
+$('#bPomoBell').onclick = () => playBell(261.63, 1.4);
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
+  const inPlayer = !$('#player').hidden;
+  if (e.key === ' ') { if (app.def) { e.preventDefault(); app.toggle(); } }
+  else if (e.key === 'Escape') {
+    if (!$('#mixPickerModal').hidden) { $('#mixPickerModal').hidden = true; }
+    else if (inPlayer) location.hash = '';
+  }
+  else if (inPlayer && e.key === 'ArrowUp') { e.preventDefault(); shift(.05); }
+  else if (inPlayer && e.key === 'ArrowDown') { e.preventDefault(); shift(-.05); }
+  else if (inPlayer && (e.key === 'a' || e.key === 'A')) $('#bAnim').click();
+  else if (e.key === 'ArrowRight' && app.def) app.next(1);
+  else if (e.key === 'ArrowLeft' && app.def) app.next(-1);
+});
+
+function route() {
+  const m = location.hash.match(/^#\/(\w+)/);
+  const def = m && SOUNDS.find(s => s.id === m[1]);
+  $('#home').hidden = !!def; $('#player').hidden = !def;
+  if (def) { if (!app.def || app.def.id !== def.id) app.open(def.id, false); else renderPlayer(); }
+  else { document.title = 'Suoni · Paesaggi sonori per lo studio'; if (!app.def) { document.documentElement.style.setProperty('--t1', '#123a3a'); document.documentElement.style.setProperty('--t2', '#5a1e0e'); } }
+  updateMini(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+renderHome(); route(); paintPlay();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+
+/* =========================================================================
+   Banco di prova (usato solo per i test automatici): rende un suono senza
+   altoparlanti e ne misura loudness e picchi.
+   ========================================================================= */
+window.__render = async function (id, secs = 20, values, opts = {}) {
+  const def = SOUNDS.find(s => s.id === id), sr = 48000;
+  const ctx = new OfflineAudioContext(2, secs * sr, sr);
+  let dest = ctx.destination;
+  if (!opts.raw) {
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
+    lim.connect(ctx.destination); dest = lim;
+  }
+  const t0 = performance.now();
+  const e = new Engine(ctx, dest, def);
+  const vals = values || def.presets[def.def];
+  vals.forEach((v, i) => e.setValue(i, v, true));
+  if (def.modes) e.setMode(def.modes.opts[opts.m ?? vals.m ?? def.modes.def].v, true);
+  if (opts.lv) e.ch.forEach((ch, i) => (ch.trim.gain.value = opts.lv[i]));
+  e.start(0, .01); e.schedule(secs, 0);
+  const buildMs = performance.now() - t0;
+  const buf = await ctx.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  // loudness integrata (filtro K, ITU-R BS.1770, coefficienti per 48 kHz), saltando il primo secondo
+  const k1 = [1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, .73248077421585];
+  const k2 = [1, -2, 1, -1.99004745483398, .99007225036621];
+  const kw = x => filt(filt(x, k1), k2);
+  const s0 = sr, zl = kw(L), zr = kw(R);
+  let ms = 0, peak = 0, nan = 0;
+  for (let i = 0; i < L.length; i++) {
+    if (!isFinite(L[i]) || !isFinite(R[i])) nan++;
+    peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+    if (i >= s0) ms += zl[i] * zl[i] + zr[i] * zr[i];
+  }
+  ms /= (L.length - s0);
+  return { id, lufs: +(-0.691 + 10 * Math.log10(ms || 1e-12)).toFixed(1), peakDb: +(20 * Math.log10(peak || 1e-12)).toFixed(1), nan, buildMs: Math.round(buildMs) };
+};
+window.__SOUNDS = SOUNDS;
+window.app = app;
+</script>
+</body>
+</html>

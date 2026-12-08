@@ -1,0 +1,6 @@
+.DS_Store
+*.bak
+*.prima-*
+*.applescript
+applet.icns
+loghi/
